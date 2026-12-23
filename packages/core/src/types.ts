@@ -169,11 +169,12 @@ export interface BlockedStep {
 export interface SearchReport {
   found: boolean;
   order: OrderReport | null;
-  /** When no order exists: every safe state reachable from the start... */
-  reachableSafeStates: ReleaseState[];
+  /** When no order exists: the states that could be reached even if every untested check were fine... */
+  reachableStates: ReleaseState[];
   /** ...and every step out of them, each blocked by a failed check. */
   blockedSteps: BlockedStep[];
-  statesExamined: number;
+  /** Checks that the search asked for, beyond those of the configured order. */
+  checksAsked: number;
 }
 
 export interface Counts {

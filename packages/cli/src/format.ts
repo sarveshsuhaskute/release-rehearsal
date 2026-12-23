@@ -56,7 +56,7 @@ export function formatReport(r: RunReport): string {
   if (r.mode !== 'baseline') out.push(heading('Release order in the config'), order(r.configured, limitFor('configured')));
   if (!r.configured.safe && r.search.order) out.push(heading('Safe order that was found'), order(r.search.order, limitFor('suggested')));
   if (r.mode !== 'baseline' && !r.search.found) {
-    out.push(heading('Why no safe order exists'), `  The release can only reach ${r.search.reachableSafeStates.length} safe state(s). Every step out of them fails:`);
+    out.push(heading('Why no safe order exists'), `  Even if everything that was not tested worked, the release could not get past ${r.search.reachableStates.length} state(s). Every step out of them leads to a failed check:`);
     const seen = new Set<string>();
     for (const b of r.search.blockedSteps) {
       const line = `  - ${b.step.label} (from frontend ${b.from.frontends}, backend ${b.from.backends}, stage ${b.from.stage}) → ${b.failedCheck}`;

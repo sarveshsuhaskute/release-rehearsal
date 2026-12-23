@@ -21,7 +21,7 @@ Each entry: what was decided, and why.
 9. **The stale-tab test is part of the combination check of the old frontend.** An old tab is an old frontend that is still live, so it does not need its own kind of combination.
 10. **Data checks use every live frontend on both sides,** not only the backends. This is stricter than comparing the backends alone, and finds data that is only understood by one page and backend pair.
 11. **Data checks are left out when one of their two combinations is already broken.** The state is unsafe anyway, and the result would not say anything new.
-12. **All complete orders have the same length** (migrations + 4). "Shortest" is therefore true for any complete order. The A\* search is still useful, because it decides which states have to be tested.
+12. **All complete orders have the same length** (migrations + 4). "Shortest" is therefore true for any complete order. The real goal of the search is to run few checks.
 13. **Smart mode tests the whole configured order, not only up to its first failure.** The user wants to see all problems of the planned order. This costs a few more combinations.
 14. **Rolling back means old backend and old frontend, with migrations kept.** This is what teams usually do. Undoing migrations can lose data, so the tool does not assume it.
 15. **"Flaky" does not count as broken,** but every report shows a warning.
@@ -31,22 +31,24 @@ Each entry: what was decided, and why.
 19. **The cause of a wrong value is found by comparing answers.** The tool keeps the traffic of fully old and fully new and names the field that differs. Without a difference it says "cause unknown".
 20. **No start-up of the user's own databases, ever.** `DATABASE_URL` always points to the private server.
 
+21. **The search was changed from A\* to a lazy path search.** The first two releases of a first benchmark run showed that A\* tested 12 of 12 combinations when no safe order exists, because it explores forward and cannot see that the known failures already block every order. That run was stopped and thrown away. The new search assumes that untested checks are fine, tests the most decisive check on the cheapest order, and stops when no order is left. The correct answers were not changed. The change was made for speed; it cannot change which releases are called safe, and both searches were checked against the same tests.
+
 ## Fixes
 
-21. **Fixes are written into `.rehearsal/fixes/<project>`.** Package folders are linked, not copied.
-22. **The adapter is one extra line in the new backend,** after `app.use(express.json())`. If that line is not found, the tool says so and does not guess where to put it.
-23. **Indexes and constraints on a renamed column are listed as a note, not recreated.** A wrong automatic index could be worse than a clear note.
-24. **A safe different order is offered as a fix of its own.** It needs no code change and is already tested by the search.
+22. **Fixes are written into `.rehearsal/fixes/<project>`.** Package folders are linked, not copied.
+23. **The adapter is one extra line in the new backend,** after `app.use(express.json())`. If that line is not found, the tool says so and does not guess where to put it.
+24. **Indexes and constraints on a renamed column are listed as a note, not recreated.** A wrong automatic index could be worse than a clear note.
+25. **A safe different order is offered as a fix of its own.** It needs no code change and is already tested by the search.
 
 ## Interfaces
 
-25. **The dashboard uses one light theme.** It is meant for projectors, where dark pages are hard to read.
-26. **The dashboard needs a special request header for actions.** Otherwise any website open in the same browser could start a run.
-27. **`npm run demo` treats exit code 1 as success,** because the example release is unsafe on purpose. The `rehearse` command itself still returns 1.
-28. **`run --baseline` was added.** The benchmark needs it, and it shows what normal testing would say.
+26. **The dashboard uses one light theme.** It is meant for projectors, where dark pages are hard to read.
+27. **The dashboard needs a special request header for actions.** Otherwise any website open in the same browser could start a run.
+28. **`npm run demo` treats exit code 1 as success,** because the example release is unsafe on purpose. The `rehearse` command itself still returns 1.
+29. **`run --baseline` was added.** The benchmark needs it, and it shows what normal testing would say.
 
 ## Benchmark
 
-29. **A bug counts as caught only if the tool names the check that the planted bug breaks.** A lucky alarm for another reason does not count.
-30. **The benchmark runs one release at a time.** Running them in parallel would be faster but would spoil the time measurements.
-31. **Combination counts include the rollback check.** This makes the smart mode look worse, not better. The number without it is in a separate CSV column.
+30. **A bug counts as caught only if the tool names the check that the planted bug breaks.** A lucky alarm for another reason does not count.
+31. **The benchmark runs one release at a time.** Running them in parallel would be faster but would spoil the time measurements.
+32. **Combination counts include the rollback check.** This makes the smart mode look worse, not better. The number without it is in a separate CSV column.

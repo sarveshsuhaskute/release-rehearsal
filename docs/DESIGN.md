@@ -71,12 +71,13 @@ classDiagram
     results
     result(check) CheckResult
     ok(check) boolean
-    known(state)
+    known(check)
+    state(state)
   }
   class Oracle {
     <<interface>>
     ok(check) boolean
-    unknown(checks) number
+    known(check) boolean or null
   }
   class Search {
     findSafeOrder(migrations, oracle)
@@ -247,9 +248,18 @@ flowchart TB
 A state is safe when none of its checks is broken.
 
 ### 9.2 The search
-Every step moves the release forward by one, so every complete order has the same length: number of migrations + 4. The search is A\* (Hart, Nilsson and Raphael) with the exact number of remaining steps as its estimate. "Shortest" therefore holds for any order it finds. The useful freedom is *which* states to test. The search tests a state only when it takes it from the queue, prefers states close to the goal, and among those the one that needs the fewest new checks.
+Every step moves the release forward by one, so every complete order has the same length: number of migrations + 4. "Shortest" therefore holds for any order that is found. What matters is *how few checks* are needed to find one, because each check starts real apps.
 
-If the queue runs empty, no safe order exists. The proof is the list of safe states that can be reached, together with a failed check for every step that leaves them. A second, independent method confirms the result in exhaustive mode.
+The search follows the idea of lazy shortest-path search (Dellin and Srinivasa, 2016). A check that was not run yet is assumed to be fine until it matters:
+
+1. Among all orders without a known failure, take the one with the fewest untested checks.
+2. If nothing on it is untested, it is a safe order. Done.
+3. Otherwise run one check on it: the one whose failure would rule out the most orders.
+4. Repeat. If every order contains a known failure, no safe order exists.
+
+The number of orders through a state is counted by going backwards through the graph once, so this step is fast.
+
+**Proof that no order exists.** The search lists the states that could be reached even if every untested check were fine, and a failed check behind every step that leaves them. The goal is not among these states, so no order can reach it. A second, independent method (breadth-first search over the full table) confirms the result in exhaustive mode.
 
 ### 9.3 Clean-up
 Three layers: normal clean-up in a `finally` block; handlers for Ctrl+C, kill and unexpected errors; and the watchdog, a separate process that holds a pipe to the tool. When the tool dies, even by `kill -9`, the pipe closes and the watchdog stops all registered processes and deletes the database folder.

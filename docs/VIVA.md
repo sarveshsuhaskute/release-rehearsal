@@ -22,13 +22,13 @@ Because browsers keep old tabs open. The server cannot take a page back. It coun
 The page is loaded before the release and submitted after it. Some data in the page, such as codes in a list, is then out of date. A freshly loaded old page would get the new codes and pass.
 
 **8. Which search algorithm do you use?**
-A\* on the graph of release states. The estimate is the exact number of steps left, so the first order found is a shortest one.
+A lazy path search on the graph of release states. It assumes that untested checks are fine, picks the cheapest order, and tests the check on it whose failure would rule out the most orders. It repeats this until an order is fully tested or no order is left.
 
-**9. Every complete order has the same length. Why use A\* at all?**
-True, the length is always migrations + 4. The benefit is choosing which states to test. The search goes straight towards the goal and prefers states whose checks are already known.
+**9. Every complete order has the same length. So what does "shortest" mean here?**
+The length is always migrations + 4, so any complete order is a shortest one. The real saving is in the number of checks. My first version used A\*. It tested every combination of one release that has no safe order, so I replaced it.
 
 **10. How do you prove that no safe order exists?**
-The search ends with a set of safe states that can be reached. Every step out of this set leads to a state with a failed check. So the goal cannot be reached with the allowed steps.
+The search lists the states that the release could reach even if everything untested worked. Every step out of this set leads to a failed check, and the goal is not in the set. So the goal cannot be reached with the allowed steps.
 
 **11. What does this proof depend on?**
 On the scenarios and the allowed steps. It is a proof about the tested model, not about everything the app can do.
@@ -37,7 +37,7 @@ On the scenarios and the allowed steps. It is a proof about the tested model, no
 Unit tests compare it with two other methods on 400 random graphs: a breadth-first search and trying every order. Exhaustive mode also checks it on real runs.
 
 **13. How does the tool avoid testing everything?**
-It tests a combination only when a state on the way needs it, stops at the first failure in a state, and never tests anything twice.
+It first tests the planned order. Then it tests a combination only when the best remaining order needs it, starts with the most decisive one, and never tests anything twice.
 
 **14. How do you catch silent data loss?**
 Each scenario also checks the saved row and what a fresh page shows. A successful answer from the server is not enough.

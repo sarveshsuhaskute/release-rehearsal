@@ -51,15 +51,17 @@ class Ledger implements Oracle {
     return (await this.result(check)).verdict !== 'broken';
   }
 
+  known(check: Check): boolean | null {
+    const result = this.results.get(checkKey(check));
+    // A data check with a broken side is not run; the state is unsafe because of that side.
+    return result ? result.verdict !== 'broken' : null;
+  }
+
   /** true or false when known; null when some check of the state was never run and none failed. */
-  known(state: ReleaseState): { safe: boolean | null; failed: string[] } {
+  state(state: ReleaseState): { safe: boolean | null; failed: string[] } {
     const checks = checksFor(state).map((c) => this.results.get(checkKey(c)));
     const failed = checks.filter((r) => r?.verdict === 'broken').map((r) => r!.key);
     return { safe: failed.length ? false : checks.every(Boolean) ? true : null, failed };
-  }
-
-  unknown(checks: Check[]): number {
-    return checks.filter((c) => !this.results.has(checkKey(c))).length;
   }
 
   /** Runs every check of a state. Data checks are left out when one of their combinations is broken. */
@@ -75,7 +77,7 @@ class Ledger implements Oracle {
 }
 
 function stateReport(ledger: Ledger, state: ReleaseState): StateReport {
-  const { safe, failed } = ledger.known(state);
+  const { safe, failed } = ledger.state(state);
   return { state, safe, failedChecks: failed };
 }
 
@@ -129,17 +131,18 @@ async function checkRollback(order: StepKind[], which: RollbackReport['order'], 
 /** Confirms that the smart search and the full table of results lead to the same answer. */
 async function compareModes(names: string[], ledger: Ledger): Promise<{ agreement: Agreement; replay: SearchResult }> {
   const n = names.length;
-  const asked = new Set<string>();
+  // The replayed search starts with no knowledge and takes its answers from the full table.
+  const answers = new Map<string, boolean>();
   const oracle: Oracle = {
     ok: async (c) => {
-      asked.add(checkKey(c));
-      if (ledger.memberBroken(c)) return false;
-      return (await ledger.result(c)).verdict !== 'broken';
+      const fine = !ledger.memberBroken(c) && (await ledger.ok(c));
+      answers.set(checkKey(c), fine);
+      return fine;
     },
-    unknown: (checks) => checks.filter((c) => !asked.has(checkKey(c))).length,
+    known: (c) => answers.get(checkKey(c)) ?? null,
   };
   const replay = await findSafeOrder(names, oracle);
-  const table = new Map(allStates(n).map((s) => [stateKey(s), ledger.known(s).safe === true]));
+  const table = new Map(allStates(n).map((s) => [stateKey(s), ledger.state(s).safe === true]));
   const exists = safeOrderExists(n, (s) => table.get(stateKey(s))!);
   const orderHolds = replay.order === null || walk(replay.order, n).every((s) => table.get(stateKey(s)));
   const agree = exists === (replay.order !== null) && orderHolds;
@@ -214,7 +217,7 @@ async function rehearseOnce(config: Config, options: RehearseOptions): Promise<{
     const pure = await Promise.all([START, goal(n)].map((s) => ledger.result(checksFor(s)[0]!)));
     const native = { old: pure[0]!.verdict !== 'broken', new: pure[1]!.verdict !== 'broken' };
 
-    let search: SearchResult = { order: null, reachableSafeStates: [], blockedSteps: [], statesExamined: 0 };
+    let search: SearchResult = { order: null, reachableStates: [], blockedSteps: [], checksAsked: 0 };
     let agreement: Agreement | null = null;
     let rollback: RollbackReport | null = null;
     if (options.mode === 'exhaustive') {
@@ -235,7 +238,7 @@ async function rehearseOnce(config: Config, options: RehearseOptions): Promise<{
     } else if (options.mode === 'smart') {
       if (configured.safe) {
         // Every complete order has the same number of steps, so a safe configured order is already a shortest one.
-        search = { order: config.releaseOrder, reachableSafeStates: walk(config.releaseOrder, n), blockedSteps: [], statesExamined: config.releaseOrder.length + 1 };
+        search = { order: config.releaseOrder, reachableStates: walk(config.releaseOrder, n), blockedSteps: [], checksAsked: 0 };
       } else {
         phase = 'Searching for a safe order';
         search = await findSafeOrder(names, ledger);

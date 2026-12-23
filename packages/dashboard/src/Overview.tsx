@@ -44,7 +44,7 @@ export function Overview({ report, go }: { report: RunReport; go: (hash: string)
               ) : (
                 <>
                   <h2>No safe order exists</h2>
-                  <p>The release can reach {search.reachableSafeStates.length} safe {search.reachableSafeStates.length === 1 ? 'state' : 'states'}. Every step out of {search.reachableSafeStates.length === 1 ? 'it' : 'them'} fails:</p>
+                  <p>{search.reachableStates.length === 1 ? 'Every possible first step leads to a failure:' : `Every order runs into a failure. Even if everything untested worked, the release could not get past ${search.reachableStates.length} states. These steps fail:`}</p>
                   <ul className="blocked">
                     {[...new Set(search.blockedSteps.map((b) => b.step.label))].map((label) => <li key={label}><Icon name="broken" />{label}</li>)}
                   </ul>

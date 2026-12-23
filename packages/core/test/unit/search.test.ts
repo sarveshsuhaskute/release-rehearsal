@@ -11,7 +11,7 @@ function fake(broken: Iterable<string>) {
   const asked = new Set<string>();
   const oracle: Oracle = {
     ok: async (c: Check) => { asked.add(checkKey(c)); return !bad.has(checkKey(c)); },
-    unknown: (checks) => checks.filter((c) => !asked.has(checkKey(c))).length,
+    known: (c) => (asked.has(checkKey(c)) ? !bad.has(checkKey(c)) : null),
   };
   const isSafe = (s: ReleaseState) => checksFor(s).every((c) => !bad.has(checkKey(c)));
   return { oracle, asked, isSafe };
@@ -51,7 +51,7 @@ describe('safe-order search', () => {
     const { oracle } = fake(['combo:old/new/0', 'combo:new/old/0']);
     const r = await findSafeOrder([], oracle);
     expect(r.order).toBeNull();
-    expect(r.reachableSafeStates).toEqual([START]);
+    expect(r.reachableStates).toEqual([START]);
     expect(r.blockedSteps.map((b) => [b.step.kind, b.failedCheck])).toEqual([
       ['start_new_backend', 'combo:old/new/0'],
       ['serve_new_frontend', 'combo:new/old/0'],
@@ -63,8 +63,8 @@ describe('safe-order search', () => {
     const { oracle } = fake(bad);
     const r = await findSafeOrder(names(1), oracle);
     expect(r.order).toBeNull();
-    // Without two live backends every state is fine, so the proof lists six safe states.
-    expect(r.reachableSafeStates).toHaveLength(6);
+    // Without two live backends every state is fine, so the release gets as far as six states.
+    expect(r.reachableStates).toHaveLength(6);
     expect(r.blockedSteps.every((b) => b.step.kind === 'start_new_backend' && b.failedCheck.startsWith('cross:'))).toBe(true);
   });
 
@@ -75,10 +75,21 @@ describe('safe-order search', () => {
     }
   });
 
-  it('stops testing a state at its first failed check', async () => {
-    const { oracle, asked } = fake(['combo:old/old/0']);
-    await findSafeOrder(names(2), oracle);
-    expect([...asked]).toEqual(['combo:old/old/0']);
+  it('stops as soon as the known failures block every order', async () => {
+    // Nothing works except fully old and fully new. Of the 16 combinations only a few have to be tested.
+    const bad = allChecks(3).map(checkKey).filter((k) => !['combo:old/old/0', 'combo:new/new/3'].includes(k));
+    const { oracle, asked } = fake(bad);
+    const r = await findSafeOrder(names(3), oracle);
+    expect(r.order).toBeNull();
+    expect(asked.size).toBeLessThanOrEqual(8);
+    expect(r.checksAsked).toBe(asked.size);
+  });
+
+  it('never asks for the same check twice and asks nothing when everything is known', async () => {
+    const { oracle, asked } = fake([]);
+    const first = await findSafeOrder(names(2), oracle);
+    expect(first.checksAsked).toBe(asked.size);
+    expect((await findSafeOrder(names(2), oracle)).checksAsked).toBe(0);
   });
 
   it('agrees with two other methods on 400 random releases, and its proof is complete', async () => {
@@ -98,9 +109,10 @@ describe('safe-order search', () => {
         expect(r.order).toHaveLength(n + 4);
         expect(walk(r.order, n).every(isSafe)).toBe(true);
       } else {
-        const reached = new Set(r.reachableSafeStates.map(stateKey));
+        const reached = new Set(r.reachableStates.map(stateKey));
         const blocked = new Set(r.blockedSteps.map((b) => `${stateKey(b.from)}|${b.step.kind}`));
         expect(reached.has(stateKey(goal(n)))).toBe(false);
+        for (const b of r.blockedSteps) expect(await oracle.ok(allChecks(n).find((c) => checkKey(c) === b.failedCheck)!)).toBe(false);
         for (const s of allStates(n).filter((x) => reached.has(stateKey(x)))) {
           for (const k of STEP_KINDS) {
             const to = applyStep(s, k, n);
