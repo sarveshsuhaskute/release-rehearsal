@@ -62,7 +62,7 @@ describe('loadConfig', () => {
     expect(c.apps.old.backend.dir).toBe(path.join(dir, 'old'));
     expect(c.migrations).toEqual([{ name: '1.sql', file: path.join(dir, '1.sql') }]);
     expect(c.apiPrefix).toBe('/api');
-    expect(c.stepTimeoutMs).toBe(2000);
+    expect(c.stepTimeoutMs).toBe(10_000);
     expect(c.scenarios[0]!.prepare[1]).toEqual({ fill: { id: 'name', value: '5', optional: false } });
   });
 

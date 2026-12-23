@@ -58,8 +58,9 @@ const schema = z.strictObject({
   scenarios: z.union([text, z.array(z.unknown()).min(1, 'needs at least one scenario')]),
   release_order: z.array(z.enum(STEP_KINDS, { error: `must be one of: ${STEP_KINDS.join(', ')}` })),
   options: z.strictObject({
-    step_timeout_ms: z.number().int().min(100).max(60_000).default(2000),
-    start_timeout_ms: z.number().int().min(500).max(120_000).default(15_000),
+    step_timeout_ms: z.number().int().min(100).max(60_000).default(10_000),
+    settle_ms: z.number().int().min(100).max(60_000).default(1000),
+    start_timeout_ms: z.number().int().min(500).max(120_000).default(20_000),
     workers: z.number().int().min(1).max(16).optional(),
   }).prefault({}),
 });
@@ -88,6 +89,8 @@ export interface Config {
   scenarios: Scenario[];
   releaseOrder: StepKind[];
   stepTimeoutMs: number;
+  /** A step gives up early once the page has been quiet and unchanged for this long. */
+  settleMs: number;
   startTimeoutMs: number;
   workers: number | null;
 }
@@ -173,6 +176,7 @@ export function loadConfig(configPath: string): Config {
     scenarios: list,
     releaseOrder: c.release_order,
     stepTimeoutMs: c.options.step_timeout_ms,
+    settleMs: c.options.settle_ms,
     startTimeoutMs: c.options.start_timeout_ms,
     workers: c.options.workers ?? null,
   };

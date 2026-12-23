@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-const slow = { testTimeout: 240_000, hookTimeout: 120_000, fileParallelism: false };
+const slow = { testTimeout: 240_000, hookTimeout: 120_000, maxWorkers: 2 };
 
 export default defineConfig({
   test: {

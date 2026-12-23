@@ -1,0 +1,141 @@
+/** Runs scenario steps in a browser page and checks the saved data. */
+import { setTimeout as sleep } from 'node:timers/promises';
+import type { Locator, Page } from 'playwright';
+import type { SavedCheck, Step } from './config.ts';
+import type { WrongValue } from './types.ts';
+
+export class StepFailure extends Error {
+  step: string;
+  wrongValue: WrongValue | null;
+  constructor(step: string, message: string, wrongValue: WrongValue | null = null) {
+    super(message);
+    this.step = step;
+    this.wrongValue = wrongValue;
+  }
+}
+
+const ROW = 'tr, li, [role="row"], [data-testrow]';
+
+function find(page: Page, target: { id: string; row?: string | undefined }): Locator {
+  if (target.row === undefined) return page.getByTestId(target.id).first();
+  return page.locator(ROW).filter({ hasText: target.row }).first().getByTestId(target.id).first();
+}
+
+const place = (t: { id: string; row?: string | undefined }) => (t.row === undefined ? `"${t.id}"` : `"${t.id}" in the row "${t.row}"`);
+
+export function describeStep(step: Step): string {
+  if ('open' in step) return `open ${step.open}`;
+  if ('fill' in step) return `fill ${place(step.fill)} with "${step.fill.value}"`;
+  if ('select' in step) return `select "${step.select.value}" in ${place(step.select)}`;
+  if ('click' in step) return `click ${place(step.click)}`;
+  const e = step.expect;
+  return `expect ${place(e)} to ${e.equals !== undefined ? `be "${e.equals}"` : `contain "${e.contains}"`}`;
+}
+
+const tidy = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+async function textOf(locator: Locator): Promise<string | null> {
+  try {
+    return await locator.evaluate((el) => (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el.value : el.textContent ?? ''), undefined, { timeout: 100 });
+  } catch {
+    return null; // not on the page (yet)
+  }
+}
+
+export interface StepContext {
+  page: Page;
+  origin: string;
+  timeoutMs: number;
+  /** Milliseconds since the page last sent or received anything. */
+  quietFor: () => number;
+  settleMs: number;
+}
+
+/**
+ * Repeats a test until it holds. Gives up early once the page has settled: no traffic and no
+ * change for a while. This lets the time limit be long enough for a busy machine without
+ * making every real failure slow.
+ */
+async function until<T>(ctx: StepContext, probe: () => Promise<{ ok: boolean; seen: T }>): Promise<{ ok: boolean; seen: T }> {
+  const deadline = Date.now() + ctx.timeoutMs;
+  let last = await probe();
+  let stableSince = Date.now();
+  while (!last.ok) {
+    if (Date.now() > deadline || Math.min(ctx.quietFor(), Date.now() - stableSince) > ctx.settleMs) break;
+    await sleep(30);
+    const next = await probe();
+    if (next.seen !== last.seen) stableSince = Date.now();
+    last = next;
+  }
+  return last;
+}
+
+export async function runStep(ctx: StepContext, step: Step): Promise<'done' | 'skipped'> {
+  const { page, timeoutMs: timeout } = ctx;
+  const name = describeStep(step);
+  try {
+    if ('open' in step) {
+      await page.goto(ctx.origin + step.open, { timeout: Math.max(timeout, 15_000), waitUntil: 'load' });
+      return 'done';
+    }
+    if ('expect' in step) {
+      const { equals, contains } = step.expect;
+      const expected = tidy(equals ?? contains!);
+      const locator = find(page, step.expect);
+      const { ok, seen } = await until(ctx, async () => {
+        const raw = await textOf(locator);
+        const actual = raw === null ? null : tidy(raw);
+        return { seen: actual, ok: actual !== null && (equals !== undefined ? actual === expected : actual.includes(expected)) };
+      });
+      if (ok) return 'done';
+      const actual = seen ?? '(not on the page)';
+      throw new StepFailure(name, `expected ${place(step.expect)} to ${equals !== undefined ? 'be' : 'contain'} "${expected}" but found "${actual}"`, { where: `page element ${place(step.expect)}`, expected, actual });
+    }
+    const target = 'fill' in step ? step.fill : 'select' in step ? step.select : step.click;
+    const locator = find(page, target);
+    if (target.optional) {
+      // The element may exist in one version only. Wait until the page is drawn, then decide.
+      await page.locator('[data-testid]').first().waitFor({ state: 'attached', timeout });
+      if ((await locator.count()) === 0) return 'skipped';
+    }
+    const { ok } = await until(ctx, async () => {
+      const wanted = 'select' in step ? locator.locator('option').filter({ hasText: step.select.value }) : locator;
+      const seen = (await wanted.count()) > 0;
+      return { ok: seen, seen };
+    });
+    if (!ok) throw new StepFailure(name, `could not ${name}: ${'select' in step ? 'the page does not offer this choice' : 'the element is not on the page'}`);
+    if ('fill' in step) await locator.fill(step.fill.value, { timeout });
+    else if ('select' in step) await locator.selectOption({ label: step.select.value }, { timeout });
+    else await locator.click({ timeout });
+    return 'done';
+  } catch (e) {
+    if (e instanceof StepFailure) throw e;
+    const first = (e as Error).message.split('\n')[0]!;
+    throw new StepFailure(name, /Timeout/.test(first) ? `could not ${name} within ${timeout} ms` : first);
+  }
+}
+
+type Query = (sql: string, values: unknown[]) => Promise<{ row: Record<string, unknown> }[]>;
+
+const show = (v: unknown) => (v === null || v === undefined ? '(empty)' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+
+/**
+ * Compares a saved row with the expected values. A name such as "phone|mobile" means: whichever
+ * of these columns exists. When several exist, one of them holding the value is enough; whether
+ * every live backend can read it is the job of the cross-version data test.
+ */
+export async function runSavedCheck(query: Query, check: SavedCheck): Promise<void> {
+  const where = Object.entries(check.where);
+  const step = `check the saved row in "${check.table}" where ${where.map(([k, v]) => `${k} is "${v}"`).join(' and ')}`;
+  const condition = where.map(([names], i) => `(${names.split('|').map((n) => `to_jsonb(t)->>'${n.replaceAll("'", "''")}' = $${i + 1}`).join(' OR ')})`).join(' AND ');
+  const rows = await query(`SELECT to_jsonb(t) AS row FROM "${check.table}" t WHERE ${condition}`, where.map(([, v]) => v));
+  if (rows.length === 0) throw new StepFailure(step, 'no such row was saved', { where: `table "${check.table}"`, expected: 'a saved row', actual: '(no row)' });
+  const row = rows.at(-1)!.row;
+  for (const [names, expected] of Object.entries(check.expect)) {
+    const existing = names.split('|').filter((n) => n in row);
+    if (existing.some((n) => show(row[n]) === expected)) continue;
+    const actual = existing.length ? existing.map((n) => show(row[n])).join(' / ') : '(no such column)';
+    const column = existing.length ? existing.join(' / ') : names;
+    throw new StepFailure(step, `expected column "${column}" to hold "${expected}" but it holds "${actual}"`, { where: `column "${column}" of table "${check.table}"`, expected, actual });
+  }
+}
