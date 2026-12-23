@@ -1,0 +1,1 @@
+{"name":"@rehearsal/core","version":"1.0.0","private":true,"type":"module","exports":{".":"./src/index.ts","./types":"./src/types.ts"},"dependencies":{"embedded-postgres":"18.7.0-beta.19","pg":"8.23.1","playwright":"1.66.1","yaml":"2.9.1","zod":"4.6.7"}}

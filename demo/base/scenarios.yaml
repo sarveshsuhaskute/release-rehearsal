@@ -1,0 +1,64 @@
+# Written once, run against every mix of old and new versions.
+# prepare: open the page and fill it in.   submit: send it.
+# verify:  look at the result in a fresh page.   saved: look at the row in the database.
+- id: register-patient
+  title: Register a new patient
+  prepare:
+    - open: /patients
+    - fill: { id: patient-name, value: Asha Rao }
+    - fill: { id: patient-phone, value: 98200 33333 }
+    - fill: { id: patient-email, value: asha@example.com }
+    - fill: { id: patient-insurance, value: INS-2001 }
+  submit:
+    - click: { id: patient-submit }
+    - expect: { id: patient-message, equals: Patient saved }
+  verify:
+    - open: /patients
+    - expect: { id: patient-name-cell, row: asha@example.com, equals: Asha Rao }
+    - expect: { id: patient-phone-cell, row: asha@example.com, equals: 98200 33333 }
+    - expect: { id: patient-insurance-cell, row: asha@example.com, equals: INS-2001 }
+  saved:
+    - table: patients
+      where: { email: asha@example.com }
+      expect: { phone: 98200 33333 }
+
+- id: book-appointment
+  title: Book an appointment
+  prepare:
+    - open: /appointments
+    - select: { id: appointment-patient, value: Meera Nair }
+    - select: { id: appointment-doctor, value: Dr Arjun Pillai }
+    - select: { id: appointment-visit-type, value: Follow-up }
+    - fill: { id: appointment-date, value: 2027-03-14 }
+    - select: { id: appointment-slot, value: "10:30" }
+    - select: { id: appointment-duration, value: 60 min }
+    - fill: { id: appointment-notes, value: Skin rash }
+  submit:
+    - click: { id: appointment-submit }
+    - expect: { id: appointment-message, equals: Appointment booked }
+  verify:
+    - open: /appointments
+    - expect: { id: appointment-visit-cell, row: Meera Nair, equals: Follow-up }
+    - expect: { id: appointment-date-cell, row: Meera Nair, equals: 14 Mar 2027 }
+    - expect: { id: appointment-duration-cell, row: Meera Nair, equals: 60 min }
+    - expect: { id: appointment-total-cell, row: Meera Nair, equals: ₹850 }
+    - expect: { id: appointment-notes-cell, row: Meera Nair, equals: Skin rash }
+  saved:
+    - table: appointments
+      where: { patient_id: 2 }
+      expect: { starts_on: 2027-03-14, notes: Skin rash }
+
+- id: cancel-appointment
+  title: Cancel an appointment that existed before the release
+  prepare:
+    - open: /appointments
+    - expect: { id: appointment-status-cell, row: Imran Shaikh, equals: Booked }
+  submit:
+    - click: { id: appointment-cancel, row: Imran Shaikh }
+    - expect: { id: appointment-message, equals: Appointment cancelled }
+  verify:
+    - open: /appointments
+    - expect: { id: appointment-status-cell, row: Imran Shaikh, equals: Cancelled }
+    - expect: { id: appointment-date-cell, row: Imran Shaikh, equals: 10 Mar 2027 }
+    - expect: { id: appointment-duration-cell, row: Imran Shaikh, equals: 30 min }
+    - expect: { id: appointment-total-cell, row: Imran Shaikh, equals: ₹550 }

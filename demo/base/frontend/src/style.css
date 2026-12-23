@@ -1,0 +1,11 @@
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1d2b2a; background: #f5f8f7; }
+header { display: flex; gap: 2rem; padding: 1rem 2rem; background: #0f5e59; color: #fff; }
+nav { display: flex; gap: 1rem; }
+nav a { color: #fff; }
+main { max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; }
+form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: 1rem; background: #fff; border: 1px solid #d3dedc; }
+label { display: grid; gap: .25rem; font-size: .9rem; }
+input, select, button { font: inherit; padding: .4rem; }
+table { width: 100%; margin-top: 1.5rem; border-collapse: collapse; background: #fff; }
+th, td { padding: .5rem; border: 1px solid #d3dedc; text-align: left; }
+.message { min-height: 1.5rem; font-weight: 600; }

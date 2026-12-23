@@ -1,0 +1,31 @@
+{
+  "name": "release-rehearsal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rehearses the mixed old/new states of a web app release and finds a safe release order.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/cli",
+    "packages/dashboard",
+    "demo/base/frontend",
+    "demo/base/backend"
+  ],
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "@embedded-postgres/darwin-arm64@18.7.0-beta.19": true
+  }
+}
