@@ -1,0 +1,118 @@
+{
+  "id": "case-05",
+  "description": "Cancel appointments with PATCH and remove the old cancel endpoint.",
+  "migrations": 1,
+  "startedAt": "2026-12-23T21:20:50.040Z",
+  "load": 6.8,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2.1,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 8,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, but a safe order exists.",
+    "seconds": 10.9,
+    "combinationsTested": 5,
+    "combinationsForOrder": 5,
+    "combinationsTotal": 8,
+    "dataChecks": 3,
+    "scenarioRuns": 34,
+    "brokenInOrder": [
+      "combo:old/new/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/1",
+        "mode": "fresh",
+        "cause": "The old page calls POST /api/appointments/1/cancel, but the new backend answers \"404 not found\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/1",
+        "mode": "stale-tab",
+        "cause": "The old page calls POST /api/appointments/1/cancel, but the new backend answers \"404 not found\".",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "migrate",
+      "serve_new_frontend",
+      "retire_old_frontend",
+      "start_new_backend",
+      "retire_old_backend"
+    ],
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": [
+      {
+        "kind": "reorder",
+        "status": "verified",
+        "title": "Release the same parts in a different order"
+      }
+    ]
+  },
+  "exhaustive": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, but a safe order exists.",
+    "seconds": 18.2,
+    "combinationsTested": 8,
+    "combinationsForOrder": 8,
+    "combinationsTotal": 8,
+    "dataChecks": 8,
+    "scenarioRuns": 65,
+    "brokenInOrder": [
+      "combo:old/new/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The old page calls POST /api/appointments/1/cancel, but the new backend answers \"404 not found\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The old page calls POST /api/appointments/1/cancel, but the new backend answers \"404 not found\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/1",
+        "mode": "fresh",
+        "cause": "The old page calls POST /api/appointments/1/cancel, but the new backend answers \"404 not found\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/1",
+        "mode": "stale-tab",
+        "cause": "The old page calls POST /api/appointments/1/cancel, but the new backend answers \"404 not found\".",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "migrate",
+      "serve_new_frontend",
+      "retire_old_frontend",
+      "start_new_backend",
+      "retire_old_backend"
+    ],
+    "rollbackLimit": null,
+    "agreement": true,
+    "fixes": []
+  }
+}

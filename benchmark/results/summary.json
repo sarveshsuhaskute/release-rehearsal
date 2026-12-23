@@ -1,0 +1,53 @@
+{
+  "note": "The bugs were planted by the author of the tool, so these results may not carry over to real projects.",
+  "measuredFrom": "2026-12-23T21:18:27.218Z",
+  "measuredTo": "2026-12-23T21:28:29.966Z",
+  "machine": "Apple M3 Pro, 12 cores, Node v24.22.2",
+  "loadDuringRuns": {
+    "lowest": 5.7,
+    "highest": 10.1
+  },
+  "cases": 18,
+  "normalTestsPass": 18,
+  "planted": 12,
+  "safeReleases": 6,
+  "bugsCaught": 12,
+  "falseAlarms": 0,
+  "baselineBugsCaught": 0,
+  "baselineFalseAlarms": 0,
+  "orderAnswersCorrect": 18,
+  "modesAgree": 18,
+  "combinations": {
+    "smart": 104,
+    "smartForOrderOnly": 103,
+    "exhaustive": 160
+  },
+  "dataChecks": {
+    "smart": 38,
+    "exhaustive": 148
+  },
+  "scenarioRuns": {
+    "baseline": 108,
+    "smart": 719,
+    "exhaustive": 1338
+  },
+  "seconds": {
+    "baseline": 40.7,
+    "smart": 235.3,
+    "exhaustive": 340.3
+  },
+  "flakyChecks": 0,
+  "codeFixes": {
+    "suggested": 2,
+    "verified": 2
+  },
+  "reorderFixes": {
+    "suggested": 5,
+    "verified": 5
+  },
+  "adviceOnly": 5,
+  "causes": {
+    "total": 76,
+    "known": 76
+  }
+}

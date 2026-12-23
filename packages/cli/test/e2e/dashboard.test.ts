@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
+import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startUi } from '../../src/ui-server.ts';
 
@@ -13,6 +14,7 @@ let page: Page;
 const problems: string[] = [];
 
 beforeAll(async () => {
+  await build({ configFile: path.join(root, 'packages/dashboard/vite.config.ts'), logLevel: 'error' }); // never test an old build
   work = mkdtempSync(path.join(tmpdir(), 'rehearsal-ui-'));
   const configs = ['case-04', 'case-15'].map((id) => path.join(root, 'demo/build', id, 'rehearsal.yaml'));
   ui = await startUi({ port: 0, workDir: work, configs, root });
@@ -37,7 +39,9 @@ describe('dashboard', () => {
     expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Run rehearsal');
     await page.keyboard.press('Enter');
     await page.locator('.progress .cell.running').first().waitFor();
-    await page.locator('.verdict.unsafe').waitFor({ timeout: 400_000 });
+    const crashed = page.waitForEvent('pageerror', { timeout: 0 }).then((e) => { throw e; }); // fail at once, not after the time limit
+    crashed.catch(() => {});
+    await Promise.race([page.locator('.verdict.unsafe').waitFor({ timeout: 400_000 }), crashed]);
     expect(await page.locator('.grid .cell.broken').first().textContent()).toContain('Breaks'); // words, not only colour
     expect(await page.locator('.timeline .step').count()).toBeGreaterThan(4);
     expect(await page.getByText('Old browser tabs stay open').count()).toBe(1);

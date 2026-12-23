@@ -1,0 +1,124 @@
+{
+  "id": "case-03",
+  "description": "Ask for the date of birth when registering a patient. The field is required.",
+  "migrations": 1,
+  "startedAt": "2026-12-23T21:19:59.941Z",
+  "load": 7.4,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2.2,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 8,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, but a safe order exists.",
+    "seconds": 10,
+    "combinationsTested": 5,
+    "combinationsForOrder": 5,
+    "combinationsTotal": 8,
+    "dataChecks": 3,
+    "scenarioRuns": 34,
+    "brokenInOrder": [
+      "combo:old/new/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/1",
+        "mode": "fresh",
+        "cause": "The new backend rejects the request of the old page (POST /api/patients): \"dateOfBirth is required\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/1",
+        "mode": "stale-tab",
+        "cause": "The new backend rejects the request of the old page (POST /api/patients): \"dateOfBirth is required\".",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "migrate",
+      "serve_new_frontend",
+      "retire_old_frontend",
+      "start_new_backend",
+      "retire_old_backend"
+    ],
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": [
+      {
+        "kind": "reorder",
+        "status": "verified",
+        "title": "Release the same parts in a different order"
+      }
+    ]
+  },
+  "exhaustive": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, but a safe order exists.",
+    "seconds": 15.8,
+    "combinationsTested": 8,
+    "combinationsForOrder": 8,
+    "combinationsTotal": 8,
+    "dataChecks": 4,
+    "scenarioRuns": 55,
+    "brokenInOrder": [
+      "combo:old/new/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The new backend rejects the request of the old page (POST /api/patients): \"dateOfBirth is required\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The new backend rejects the request of the old page (POST /api/patients): \"dateOfBirth is required\".",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"date_of_birth\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/1",
+        "mode": "fresh",
+        "cause": "The new backend rejects the request of the old page (POST /api/patients): \"dateOfBirth is required\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/1",
+        "mode": "stale-tab",
+        "cause": "The new backend rejects the request of the old page (POST /api/patients): \"dateOfBirth is required\".",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "migrate",
+      "serve_new_frontend",
+      "retire_old_frontend",
+      "start_new_backend",
+      "retire_old_backend"
+    ],
+    "rollbackLimit": null,
+    "agreement": true,
+    "fixes": []
+  }
+}

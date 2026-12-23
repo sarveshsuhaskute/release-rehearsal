@@ -1,0 +1,72 @@
+{
+  "id": "case-14",
+  "description": "Show a notice from the clinic above the appointment list, stored in a new table.",
+  "migrations": 2,
+  "startedAt": "2026-12-23T21:26:24.213Z",
+  "load": 8.2,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2.2,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 12,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "safe",
+    "headline": "The release order in the config is safe.",
+    "seconds": 8.1,
+    "combinationsTested": 5,
+    "combinationsForOrder": 5,
+    "combinationsTotal": 12,
+    "dataChecks": 3,
+    "scenarioRuns": 33,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": [
+      "migrate",
+      "migrate",
+      "start_new_backend",
+      "retire_old_backend",
+      "serve_new_frontend",
+      "retire_old_frontend"
+    ],
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "exhaustive": {
+    "verdict": "safe",
+    "headline": "The release order in the config is safe.",
+    "seconds": 25.6,
+    "combinationsTested": 12,
+    "combinationsForOrder": 12,
+    "combinationsTotal": 12,
+    "dataChecks": 24,
+    "scenarioRuns": 123,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": [
+      "migrate",
+      "migrate",
+      "start_new_backend",
+      "retire_old_backend",
+      "serve_new_frontend",
+      "retire_old_frontend"
+    ],
+    "rollbackLimit": null,
+    "agreement": true,
+    "fixes": []
+  }
+}

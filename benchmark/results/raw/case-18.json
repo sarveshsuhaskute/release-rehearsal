@@ -1,0 +1,170 @@
+{
+  "id": "case-18",
+  "description": "Rename the column notes to remarks in small steps: add, copy, keep in sync, drop last.",
+  "migrations": 2,
+  "startedAt": "2026-12-23T21:28:29.966Z",
+  "load": 10.1,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2.2,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 12,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "safe",
+    "headline": "The release order in the config is safe.",
+    "seconds": 12.8,
+    "combinationsTested": 6,
+    "combinationsForOrder": 5,
+    "combinationsTotal": 12,
+    "dataChecks": 3,
+    "scenarioRuns": 44,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"notes\", which does not exist after migration 2 (002_drop_notes.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"notes\", which does not exist after migration 2 (002_drop_notes.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"notes\", which does not exist after migration 2 (002_drop_notes.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"notes\", which does not exist after migration 2 (002_drop_notes.sql).",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "migrate",
+      "start_new_backend",
+      "retire_old_backend",
+      "serve_new_frontend",
+      "retire_old_frontend",
+      "migrate"
+    ],
+    "rollbackLimit": 5,
+    "agreement": null,
+    "fixes": []
+  },
+  "exhaustive": {
+    "verdict": "safe",
+    "headline": "The release order in the config is safe.",
+    "seconds": 25.5,
+    "combinationsTested": 12,
+    "combinationsForOrder": 12,
+    "combinationsTotal": 12,
+    "dataChecks": 8,
+    "scenarioRuns": 99,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"remarks\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"remarks\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The new backend uses the column \"remarks\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The new backend uses the column \"remarks\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"remarks\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"remarks\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"notes\", which does not exist after migration 2 (002_drop_notes.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"notes\", which does not exist after migration 2 (002_drop_notes.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"notes\", which does not exist after migration 2 (002_drop_notes.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"notes\", which does not exist after migration 2 (002_drop_notes.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"notes\", which does not exist after migration 2 (002_drop_notes.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"notes\", which does not exist after migration 2 (002_drop_notes.sql).",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "migrate",
+      "start_new_backend",
+      "retire_old_backend",
+      "migrate",
+      "serve_new_frontend",
+      "retire_old_frontend"
+    ],
+    "rollbackLimit": 5,
+    "agreement": true,
+    "fixes": []
+  }
+}

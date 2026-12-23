@@ -1,0 +1,130 @@
+{
+  "id": "case-02",
+  "description": "Stop collecting insurance numbers: remove the field and drop its column.",
+  "migrations": 1,
+  "startedAt": "2026-12-23T21:19:29.226Z",
+  "load": 5.7,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2.6,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 8,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, but a safe order exists.",
+    "seconds": 11.2,
+    "combinationsTested": 5,
+    "combinationsForOrder": 5,
+    "combinationsTotal": 8,
+    "dataChecks": 2,
+    "scenarioRuns": 36,
+    "brokenInOrder": [
+      "combo:old/old/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/old/1",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"insurance_no\", which does not exist after migration 1 (001_drop_insurance_no.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"insurance_no\", which does not exist after migration 1 (001_drop_insurance_no.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"insurance_no\", which does not exist after migration 1 (001_drop_insurance_no.sql).",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "start_new_backend",
+      "retire_old_backend",
+      "migrate",
+      "serve_new_frontend",
+      "retire_old_frontend"
+    ],
+    "rollbackLimit": 2,
+    "agreement": null,
+    "fixes": [
+      {
+        "kind": "reorder",
+        "status": "verified",
+        "title": "Release the same parts in a different order"
+      }
+    ]
+  },
+  "exhaustive": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, but a safe order exists.",
+    "seconds": 16.5,
+    "combinationsTested": 8,
+    "combinationsForOrder": 8,
+    "combinationsTotal": 8,
+    "dataChecks": 8,
+    "scenarioRuns": 67,
+    "brokenInOrder": [
+      "combo:old/old/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/old/1",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"insurance_no\", which does not exist after migration 1 (001_drop_insurance_no.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"insurance_no\", which does not exist after migration 1 (001_drop_insurance_no.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"insurance_no\", which does not exist after migration 1 (001_drop_insurance_no.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/1",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"insurance_no\", which does not exist after migration 1 (001_drop_insurance_no.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/1",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"insurance_no\", which does not exist after migration 1 (001_drop_insurance_no.sql).",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "start_new_backend",
+      "retire_old_backend",
+      "migrate",
+      "serve_new_frontend",
+      "retire_old_frontend"
+    ],
+    "rollbackLimit": 2,
+    "agreement": true,
+    "fixes": []
+  }
+}

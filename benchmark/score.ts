@@ -84,12 +84,12 @@ const charts: Record<string, string> = {
     rows: raws.map((r, i) => ({ label: label(i), values: [r.smart.combinationsTested, r.exhaustive.combinationsTested] })),
   }),
   'time.svg': barChart({
-    title: 'Time per release', subtitle: `Without the time for testing fixes. Other programs kept the computer busy (load ${summary.loadDuringRuns.lowest} to ${summary.loadDuringRuns.highest}).`, unit: 'seconds',
+    title: 'Time per release', subtitle: `Without the time for testing fixes. Load average ${summary.loadDuringRuns.lowest} to ${summary.loadDuringRuns.highest}, from this benchmark and other programs.`, unit: 'seconds',
     series: [{ name: 'Baseline', colour: THIRD }, { name: 'Smart', colour: TOOL }, { name: 'Exhaustive', colour: OTHER }],
     rows: raws.map((r, i) => ({ label: label(i), values: [r.baseline.seconds, r.smart.seconds, r.exhaustive.seconds] })),
   }),
   'fixes.svg': barChart({
-    title: `Suggested fixes for the ${summary.bugsCaught} releases called unsafe`, subtitle: 'Verified means that a second rehearsal of the fix, or of the new order, passed.', unit: 'releases',
+    title: `Suggested fixes for the ${summary.bugsCaught} releases called unsafe`, subtitle: 'Verified: the changed copy passed a second rehearsal, or every state of the new order was tested.', unit: 'releases',
     series: [{ name: 'Releases', colour: TOOL }],
     rows: [
       { label: 'Another order, verified', values: [summary.reorderFixes.verified] },

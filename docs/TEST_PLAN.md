@@ -41,3 +41,38 @@ Run everything except the benchmark with `npm test`.
 | T-20 | Dashboard: request from another website, path tricks | refused |
 | T-21 | Benchmark: only the scorer reads the answers; scoring rules | as described |
 
+## 4. Results
+
+Run with `npm test` on 24 December 2026 on an Apple M3 Pro with Node 24. The full output is in [test-results.txt](test-results.txt).
+
+| Level | Test files | Tests | Passed | Failed | Skipped |
+|---|---|---|---|---|---|
+| Unit | 7 | 41 | 41 | 0 | 0 |
+| Integration | 4 | 18 | 18 | 0 | 0 |
+| End to end | 2 | 8 | 8 | 0 | 0 |
+| **All** | **13** | **67** | **67** | **0** | **0** |
+
+Time: 147 seconds. The type check also passes without errors.
+
+The benchmark results are in the [report](REPORT.md), section 4: 12 of 12 planted bugs caught, 0 of 6 false alarms.
+
+### Problems found by testing during development
+
+| Problem | Found by | Solution |
+|---|---|---|
+| The tool waited forever while closing | first trial run | keep the watchdog process referenced while waiting |
+| A good fix was called "not verified" on an overloaded computer | integration test | wait for open requests and count probes, not only time |
+| The keyboard focus jumped past the header when the dashboard opened | end-to-end test | move the focus only after following a link |
+| The search tested all combinations when no safe order exists | benchmark | new search |
+| Smart mode was slower than exhaustive mode | benchmark | run all checks of the planned order in parallel |
+| `npm test` did not start although each group worked alone | full run | separate order for each group |
+| The dashboard crashed when an old build met a new report | end-to-end test | build before testing; reports carry a format number |
+
+### Checked by eye
+The dashboard was opened in a browser and checked with screenshots: overview, live progress, failure page, and before-and-after page.
+
+## 5. What is not tested
+- Linux and Intel Macs (the code has no special parts for the Mac, but it was only run on an Apple M3 Pro).
+- A PostgreSQL that is installed on the computer (none was available; only the embedded one was used).
+- The example GitHub Actions file (nothing was pushed or deployed).
+- Screen readers. Keyboard use and text labels are tested.

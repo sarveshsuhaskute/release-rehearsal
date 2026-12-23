@@ -1,0 +1,106 @@
+{
+  "id": "case-04",
+  "description": "Rename the API field notes to reason, to match the wording used by the doctors.",
+  "migrations": 0,
+  "startedAt": "2026-12-23T21:20:28.323Z",
+  "load": 8.1,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 4,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, and no safe order exists with the allowed steps.",
+    "seconds": 6.2,
+    "combinationsTested": 4,
+    "combinationsForOrder": 4,
+    "combinationsTotal": 4,
+    "dataChecks": 1,
+    "scenarioRuns": 24,
+    "brokenInOrder": [
+      "combo:old/new/0"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "Silent data loss: the new backend accepted \"notes\" from the old page and answered 201, but did not save it (column \"notes\" of table \"appointments\" is empty).",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "Silent data loss: the new backend accepted \"notes\" from the old page and answered 201, but did not save it (column \"notes\" of table \"appointments\" is empty).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/0",
+        "mode": "fresh",
+        "cause": "Silent data loss: the old backend accepted \"reason\" from the new page and answered 201, but did not save it (column \"notes\" of table \"appointments\" is empty).",
+        "known": true
+      }
+    ],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": [
+      {
+        "kind": "code-change",
+        "status": "verified",
+        "title": "Make the rename in small steps (API field notes → reason)"
+      }
+    ]
+  },
+  "exhaustive": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, and no safe order exists with the allowed steps.",
+    "seconds": 7.1,
+    "combinationsTested": 4,
+    "combinationsForOrder": 4,
+    "combinationsTotal": 4,
+    "dataChecks": 2,
+    "scenarioRuns": 27,
+    "brokenInOrder": [
+      "combo:old/new/0"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "Silent data loss: the new backend accepted \"notes\" from the old page and answered 201, but did not save it (column \"notes\" of table \"appointments\" is empty).",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "Silent data loss: the new backend accepted \"notes\" from the old page and answered 201, but did not save it (column \"notes\" of table \"appointments\" is empty).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/0",
+        "mode": "fresh",
+        "cause": "Silent data loss: the old backend accepted \"reason\" from the new page and answered 201, but did not save it (column \"notes\" of table \"appointments\" is empty).",
+        "known": true
+      }
+    ],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": true,
+    "fixes": []
+  }
+}

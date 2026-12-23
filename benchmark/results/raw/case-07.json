@@ -1,0 +1,110 @@
+{
+  "id": "case-07",
+  "description": "Replace the visit type codes checkup and followup with the national codes GEN and REV.",
+  "migrations": 2,
+  "startedAt": "2026-12-23T21:21:47.538Z",
+  "load": 6.1,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 12,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, but a safe order exists.",
+    "seconds": 12.7,
+    "combinationsTested": 7,
+    "combinationsForOrder": 7,
+    "combinationsTotal": 12,
+    "dataChecks": 3,
+    "scenarioRuns": 46,
+    "brokenInOrder": [
+      "combo:old/old/2",
+      "combo:old/new/2"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend rejects the request of the old page (POST /api/appointments): \"unknown visit type \"followup\"\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/2",
+        "mode": "stale-tab",
+        "cause": "The new backend rejects the request of the old page (POST /api/appointments): \"unknown visit type \"followup\"\".",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "migrate",
+      "start_new_backend",
+      "retire_old_backend",
+      "serve_new_frontend",
+      "retire_old_frontend",
+      "migrate"
+    ],
+    "rollbackLimit": 5,
+    "agreement": null,
+    "fixes": [
+      {
+        "kind": "reorder",
+        "status": "verified",
+        "title": "Release the same parts in a different order"
+      }
+    ]
+  },
+  "exhaustive": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, but a safe order exists.",
+    "seconds": 23.9,
+    "combinationsTested": 12,
+    "combinationsForOrder": 12,
+    "combinationsTotal": 12,
+    "dataChecks": 18,
+    "scenarioRuns": 109,
+    "brokenInOrder": [
+      "combo:old/old/2",
+      "combo:old/new/2"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend rejects the request of the old page (POST /api/appointments): \"unknown visit type \"followup\"\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/2",
+        "mode": "stale-tab",
+        "cause": "The new backend rejects the request of the old page (POST /api/appointments): \"unknown visit type \"followup\"\".",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "migrate",
+      "serve_new_frontend",
+      "retire_old_frontend",
+      "migrate",
+      "start_new_backend",
+      "retire_old_backend"
+    ],
+    "rollbackLimit": 3,
+    "agreement": true,
+    "fixes": []
+  }
+}

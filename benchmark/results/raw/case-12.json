@@ -1,0 +1,365 @@
+{
+  "id": "case-12",
+  "description": "Split the full name of a patient into first name and last name.",
+  "migrations": 2,
+  "startedAt": "2026-12-23T21:24:36.504Z",
+  "load": 5.8,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2.1,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 12,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, and no safe order exists with the allowed steps.",
+    "seconds": 41.1,
+    "combinationsTested": 11,
+    "combinationsForOrder": 11,
+    "combinationsTotal": 12,
+    "dataChecks": 4,
+    "scenarioRuns": 101,
+    "brokenInOrder": [
+      "cross:old/old/1->old/new/1",
+      "cross:old/new/1->old/old/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "cross:old/old/1->old/new/1",
+        "mode": "cross-data",
+        "cause": "The answer of the new backend to GET /api/patients has empty in \"fullName\", where the old page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "cross:old/new/1->old/old/1",
+        "mode": "cross-data",
+        "cause": "The answer of the old backend to GET /api/patients has empty in \"fullName\", where the old page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "cross:new/old/1->new/new/1",
+        "mode": "cross-data",
+        "cause": "The answer of the new backend to GET /api/patients has empty in \"fullName\", where the new page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "cross:new/new/1->old/old/1",
+        "mode": "cross-data",
+        "cause": "The answer of the old backend to GET /api/patients has empty in \"fullName\", where the old page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      }
+    ],
+    "safeOrder": null,
+    "rollbackLimit": 1,
+    "agreement": null,
+    "fixes": [
+      {
+        "kind": "advice",
+        "status": "not-tested",
+        "title": "Drop columns only after nobody uses them"
+      },
+      {
+        "kind": "advice",
+        "status": "not-tested",
+        "title": "Keep the old answer format for old pages"
+      }
+    ]
+  },
+  "exhaustive": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, and no safe order exists with the allowed steps.",
+    "seconds": 37.7,
+    "combinationsTested": 12,
+    "combinationsForOrder": 12,
+    "combinationsTotal": 12,
+    "dataChecks": 8,
+    "scenarioRuns": 127,
+    "brokenInOrder": [
+      "cross:old/old/1->old/new/1",
+      "cross:old/new/1->old/old/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"first_name\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "cross:old/old/1->old/new/1",
+        "mode": "cross-data",
+        "cause": "The answer of the new backend to GET /api/patients has empty in \"fullName\", where the old page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "cross:old/new/1->old/old/1",
+        "mode": "cross-data",
+        "cause": "The answer of the old backend to GET /api/patients has empty in \"fullName\", where the old page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "cross:old/old/1->new/new/1",
+        "mode": "cross-data",
+        "cause": "The answer of the new backend to GET /api/patients has empty in \"fullName\", where the new page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "cross:old/new/1->new/old/1",
+        "mode": "cross-data",
+        "cause": "The answer of the old backend to GET /api/patients has empty in \"fullName\", where the new page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "cross:new/old/1->old/new/1",
+        "mode": "cross-data",
+        "cause": "The answer of the new backend to GET /api/patients has empty in \"fullName\", where the old page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "cross:new/old/1->new/new/1",
+        "mode": "cross-data",
+        "cause": "The answer of the new backend to GET /api/patients has empty in \"fullName\", where the new page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "cross:new/new/1->old/old/1",
+        "mode": "cross-data",
+        "cause": "The answer of the old backend to GET /api/patients has empty in \"fullName\", where the old page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "cross:new/new/1->new/old/1",
+        "mode": "cross-data",
+        "cause": "The answer of the old backend to GET /api/patients has empty in \"fullName\", where the new page normally gets \"Asha Rao\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/2",
+        "mode": "stale-tab",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/2",
+        "mode": "fresh",
+        "cause": "The old backend uses the column \"full_name\", which does not exist after migration 2 (002_drop_full_name.sql).",
+        "known": true
+      }
+    ],
+    "safeOrder": null,
+    "rollbackLimit": 1,
+    "agreement": true,
+    "fixes": []
+  }
+}

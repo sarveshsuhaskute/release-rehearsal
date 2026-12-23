@@ -1,14 +1,15 @@
 import { defineConfig } from 'vitest/config';
 
-// Each of these tests starts databases, servers and browsers, so few run at the same time.
+// The slow tests start databases, servers and browsers, so few of them run at the same time.
 const slow = { testTimeout: 480_000, hookTimeout: 120_000 };
 
 export default defineConfig({
   test: {
+    reporters: ['verbose'],
     projects: [
-      { test: { name: 'unit', include: ['packages/*/test/unit/**/*.test.ts', 'benchmark/**/*.test.ts'] } },
-      { test: { name: 'integration', include: ['packages/*/test/integration/**/*.test.ts'], ...slow, maxWorkers: 2 } },
-      { test: { name: 'e2e', include: ['packages/*/test/e2e/**/*.test.ts'], ...slow, maxWorkers: 1 } },
+      { test: { name: 'unit', include: ['packages/*/test/unit/**/*.test.ts', 'benchmark/**/*.test.ts'], sequence: { groupOrder: 0 } } },
+      { test: { name: 'integration', include: ['packages/*/test/integration/**/*.test.ts'], ...slow, maxWorkers: 2, sequence: { groupOrder: 1 } } },
+      { test: { name: 'e2e', include: ['packages/*/test/e2e/**/*.test.ts'], ...slow, maxWorkers: 1, sequence: { groupOrder: 2 } } },
     ],
   },
 });

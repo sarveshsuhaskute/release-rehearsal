@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 1102" width="820" height="1102" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-label="Time per release. Without the time for testing fixes. Load average 5.7 to 10.1, from this benchmark and other programs.">
+<rect width="820" height="1102" fill="#ffffff"/>
+<text x="24" y="32" font-size="18" font-weight="600" fill="#191919">Time per release</text>
+<text x="24" y="54" font-size="13" fill="#666666">Without the time for testing fixes. Load average 5.7 to 10.1, from this benchmark and other programs.</text>
+<rect x="24" y="70" width="12" height="12" rx="2" fill="#00b894"/><text x="42" y="81" font-size="13" fill="#191919">Baseline</text>
+<rect x="121.6" y="70" width="12" height="12" rx="2" fill="#257de0"/><text x="139.6" y="81" font-size="13" fill="#191919">Smart</text>
+<rect x="197.6" y="70" width="12" height="12" rx="2" fill="#f47230"/><text x="215.6" y="81" font-size="13" fill="#191919">Exhaustive</text>
+<line x1="250" y1="98" x2="250" y2="1058" stroke="#9a9a9a"/><text x="250" y="1076" font-size="12" fill="#666666" text-anchor="middle">0</text>
+<line x1="346" y1="98" x2="346" y2="1058" stroke="#e4e4e4"/><text x="346" y="1076" font-size="12" fill="#666666" text-anchor="middle">10</text>
+<line x1="442" y1="98" x2="442" y2="1058" stroke="#e4e4e4"/><text x="442" y="1076" font-size="12" fill="#666666" text-anchor="middle">20</text>
+<line x1="538" y1="98" x2="538" y2="1058" stroke="#e4e4e4"/><text x="538" y="1076" font-size="12" fill="#666666" text-anchor="middle">30</text>
+<line x1="634" y1="98" x2="634" y2="1058" stroke="#e4e4e4"/><text x="634" y="1076" font-size="12" fill="#666666" text-anchor="middle">40</text>
+<line x1="730" y1="98" x2="730" y2="1058" stroke="#e4e4e4"/><text x="730" y="1076" font-size="12" fill="#666666" text-anchor="middle">50</text>
+<text x="730" y="1094" font-size="12" fill="#666666" text-anchor="end">seconds</text>
+<text x="238" y="131.5" font-size="13" fill="#191919" text-anchor="end">01  renamed column</text>
+<path d="M250 108h35.4a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-35.4z" fill="#00b894"><title>01  renamed column, Baseline: 4.1</title></path>
+<text x="295.36" y="117.5" font-size="11" fill="#191919">4.1</text>
+<path d="M250 121h194.7a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-194.7z" fill="#257de0"><title>01  renamed column, Smart: 20.7</title></path>
+<text x="454.72" y="130.5" font-size="11" fill="#191919">20.7</text>
+<path d="M250 134h212.0a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-212.0z" fill="#f47230"><title>01  renamed column, Exhaustive: 22.5</title></path>
+<text x="472" y="143.5" font-size="11" fill="#191919">22.5</text>
+<text x="238" y="184.5" font-size="13" fill="#191919" text-anchor="end">02  dropped column</text>
+<path d="M250 161h21.0a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-21.0z" fill="#00b894"><title>02  dropped column, Baseline: 2.6</title></path>
+<text x="280.96" y="170.5" font-size="11" fill="#191919">2.6</text>
+<path d="M250 174h103.5a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-103.5z" fill="#257de0"><title>02  dropped column, Smart: 11.2</title></path>
+<text x="363.52" y="183.5" font-size="11" fill="#191919">11.2</text>
+<path d="M250 187h154.4a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-154.4z" fill="#f47230"><title>02  dropped column, Exhaustive: 16.5</title></path>
+<text x="414.4" y="196.5" font-size="11" fill="#191919">16.5</text>
+<text x="238" y="237.5" font-size="13" fill="#191919" text-anchor="end">03  new required field</text>
+<path d="M250 214h17.1a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-17.1z" fill="#00b894"><title>03  new required field, Baseline: 2.2</title></path>
+<text x="277.12" y="223.5" font-size="11" fill="#191919">2.2</text>
+<path d="M250 227h92.0a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-92.0z" fill="#257de0"><title>03  new required field, Smart: 10</title></path>
+<text x="352" y="236.5" font-size="11" fill="#191919">10</text>
+<path d="M250 240h147.7a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-147.7z" fill="#f47230"><title>03  new required field, Exhaustive: 15.8</title></path>
+<text x="407.68" y="249.5" font-size="11" fill="#191919">15.8</text>
+<text x="238" y="290.5" font-size="13" fill="#191919" text-anchor="end">04  renamed API field</text>
+<path d="M250 267h15.2a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-15.2z" fill="#00b894"><title>04  renamed API field, Baseline: 2</title></path>
+<text x="275.2" y="276.5" font-size="11" fill="#191919">2</text>
+<path d="M250 280h55.5a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-55.5z" fill="#257de0"><title>04  renamed API field, Smart: 6.2</title></path>
+<text x="315.52" y="289.5" font-size="11" fill="#191919">6.2</text>
+<path d="M250 293h64.2a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-64.2z" fill="#f47230"><title>04  renamed API field, Exhaustive: 7.1</title></path>
+<text x="324.15999999999997" y="302.5" font-size="11" fill="#191919">7.1</text>
+<text x="238" y="343.5" font-size="13" fill="#191919" text-anchor="end">05  removed endpoint</text>
+<path d="M250 320h16.2a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-16.2z" fill="#00b894"><title>05  removed endpoint, Baseline: 2.1</title></path>
+<text x="276.16" y="329.5" font-size="11" fill="#191919">2.1</text>
+<path d="M250 333h100.6a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-100.6z" fill="#257de0"><title>05  removed endpoint, Smart: 10.9</title></path>
+<text x="360.64" y="342.5" font-size="11" fill="#191919">10.9</text>
+<path d="M250 346h170.7a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-170.7z" fill="#f47230"><title>05  removed endpoint, Exhaustive: 18.2</title></path>
+<text x="430.72" y="355.5" font-size="11" fill="#191919">18.2</text>
+<text x="238" y="396.5" font-size="13" fill="#191919" text-anchor="end">06  changed date format</text>
+<path d="M250 373h16.2a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-16.2z" fill="#00b894"><title>06  changed date format, Baseline: 2.1</title></path>
+<text x="276.16" y="382.5" font-size="11" fill="#191919">2.1</text>
+<path d="M250 386h113.1a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-113.1z" fill="#257de0"><title>06  changed date format, Smart: 12.2</title></path>
+<text x="373.12" y="395.5" font-size="11" fill="#191919">12.2</text>
+<path d="M250 399h105.4a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-105.4z" fill="#f47230"><title>06  changed date format, Exhaustive: 11.4</title></path>
+<text x="365.44" y="408.5" font-size="11" fill="#191919">11.4</text>
+<text x="238" y="449.5" font-size="13" fill="#191919" text-anchor="end">07  changed enum value</text>
+<path d="M250 426h15.2a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-15.2z" fill="#00b894"><title>07  changed enum value, Baseline: 2</title></path>
+<text x="275.2" y="435.5" font-size="11" fill="#191919">2</text>
+<path d="M250 439h117.9a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-117.9z" fill="#257de0"><title>07  changed enum value, Smart: 12.7</title></path>
+<text x="377.92" y="448.5" font-size="11" fill="#191919">12.7</text>
+<path d="M250 452h225.4a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-225.4z" fill="#f47230"><title>07  changed enum value, Exhaustive: 23.9</title></path>
+<text x="485.44" y="461.5" font-size="11" fill="#191919">23.9</text>
+<text x="238" y="502.5" font-size="13" fill="#191919" text-anchor="end">08  changed data type</text>
+<path d="M250 479h15.2a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-15.2z" fill="#00b894"><title>08  changed data type, Baseline: 2</title></path>
+<text x="275.2" y="488.5" font-size="11" fill="#191919">2</text>
+<path d="M250 492h109.3a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-109.3z" fill="#257de0"><title>08  changed data type, Smart: 11.8</title></path>
+<text x="369.28" y="501.5" font-size="11" fill="#191919">11.8</text>
+<path d="M250 505h168.8a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-168.8z" fill="#f47230"><title>08  changed data type, Exhaustive: 18</title></path>
+<text x="428.79999999999995" y="514.5" font-size="11" fill="#191919">18</text>
+<text x="238" y="555.5" font-size="13" fill="#191919" text-anchor="end">09  changed response shape</text>
+<path d="M250 532h15.2a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-15.2z" fill="#00b894"><title>09  changed response shape, Baseline: 2</title></path>
+<text x="275.2" y="541.5" font-size="11" fill="#191919">2</text>
+<path d="M250 545h95.8a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-95.8z" fill="#257de0"><title>09  changed response shape, Smart: 10.4</title></path>
+<text x="355.84000000000003" y="554.5" font-size="11" fill="#191919">10.4</text>
+<path d="M250 558h100.6a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-100.6z" fill="#f47230"><title>09  changed response shape, Exhaustive: 10.9</title></path>
+<text x="360.64" y="567.5" font-size="11" fill="#191919">10.9</text>
+<text x="238" y="608.5" font-size="13" fill="#191919" text-anchor="end">10  new NOT NULL column</text>
+<path d="M250 585h17.1a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-17.1z" fill="#00b894"><title>10  new NOT NULL column, Baseline: 2.2</title></path>
+<text x="277.12" y="594.5" font-size="11" fill="#191919">2.2</text>
+<path d="M250 598h166.9a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-166.9z" fill="#257de0"><title>10  new NOT NULL column, Smart: 17.8</title></path>
+<text x="426.88" y="607.5" font-size="11" fill="#191919">17.8</text>
+<path d="M250 611h163.0a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-163.0z" fill="#f47230"><title>10  new NOT NULL column, Exhaustive: 17.4</title></path>
+<text x="423.03999999999996" y="620.5" font-size="11" fill="#191919">17.4</text>
+<text x="238" y="661.5" font-size="13" fill="#191919" text-anchor="end">11  changed unit of a value</text>
+<path d="M250 638h21.0a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-21.0z" fill="#00b894"><title>11  changed unit of a value, Baseline: 2.6</title></path>
+<text x="280.96" y="647.5" font-size="11" fill="#191919">2.6</text>
+<path d="M250 651h186.1a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-186.1z" fill="#257de0"><title>11  changed unit of a value, Smart: 19.8</title></path>
+<text x="446.08000000000004" y="660.5" font-size="11" fill="#191919">19.8</text>
+<path d="M250 664h126.6a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-126.6z" fill="#f47230"><title>11  changed unit of a value, Exhaustive: 13.6</title></path>
+<text x="386.56" y="673.5" font-size="11" fill="#191919">13.6</text>
+<text x="238" y="714.5" font-size="13" fill="#191919" text-anchor="end">12  split name field</text>
+<path d="M250 691h16.2a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-16.2z" fill="#00b894"><title>12  split name field, Baseline: 2.1</title></path>
+<text x="276.16" y="700.5" font-size="11" fill="#191919">2.1</text>
+<path d="M250 704h390.6a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-390.6z" fill="#257de0"><title>12  split name field, Smart: 41.1</title></path>
+<text x="650.5600000000001" y="713.5" font-size="11" fill="#191919">41.1</text>
+<path d="M250 717h357.9a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-357.9z" fill="#f47230"><title>12  split name field, Exhaustive: 37.7</title></path>
+<text x="617.9200000000001" y="726.5" font-size="11" fill="#191919">37.7</text>
+<text x="238" y="767.5" font-size="13" fill="#191919" text-anchor="end">13  safe release</text>
+<path d="M250 744h14.2a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-14.2z" fill="#00b894"><title>13  safe release, Baseline: 1.9</title></path>
+<text x="274.24" y="753.5" font-size="11" fill="#191919">1.9</text>
+<path d="M250 757h69.9a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-69.9z" fill="#257de0"><title>13  safe release, Smart: 7.7</title></path>
+<text x="329.92" y="766.5" font-size="11" fill="#191919">7.7</text>
+<path d="M250 770h152.5a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-152.5z" fill="#f47230"><title>13  safe release, Exhaustive: 16.3</title></path>
+<text x="412.48" y="779.5" font-size="11" fill="#191919">16.3</text>
+<text x="238" y="820.5" font-size="13" fill="#191919" text-anchor="end">14  safe release</text>
+<path d="M250 797h17.1a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-17.1z" fill="#00b894"><title>14  safe release, Baseline: 2.2</title></path>
+<text x="277.12" y="806.5" font-size="11" fill="#191919">2.2</text>
+<path d="M250 810h73.8a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-73.8z" fill="#257de0"><title>14  safe release, Smart: 8.1</title></path>
+<text x="333.76" y="819.5" font-size="11" fill="#191919">8.1</text>
+<path d="M250 823h241.8a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-241.8z" fill="#f47230"><title>14  safe release, Exhaustive: 25.6</title></path>
+<text x="501.76" y="832.5" font-size="11" fill="#191919">25.6</text>
+<text x="238" y="873.5" font-size="13" fill="#191919" text-anchor="end">15  safe release</text>
+<path d="M250 850h18.1a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-18.1z" fill="#00b894"><title>15  safe release, Baseline: 2.3</title></path>
+<text x="278.08" y="859.5" font-size="11" fill="#191919">2.3</text>
+<path d="M250 863h56.5a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-56.5z" fill="#257de0"><title>15  safe release, Smart: 6.3</title></path>
+<text x="316.48" y="872.5" font-size="11" fill="#191919">6.3</text>
+<path d="M250 876h79.5a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-79.5z" fill="#f47230"><title>15  safe release, Exhaustive: 8.7</title></path>
+<text x="339.52" y="885.5" font-size="11" fill="#191919">8.7</text>
+<text x="238" y="926.5" font-size="13" fill="#191919" text-anchor="end">16  safe release</text>
+<path d="M250 903h16.2a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-16.2z" fill="#00b894"><title>16  safe release, Baseline: 2.1</title></path>
+<text x="276.16" y="912.5" font-size="11" fill="#191919">2.1</text>
+<path d="M250 916h82.4a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-82.4z" fill="#257de0"><title>16  safe release, Smart: 9</title></path>
+<text x="342.4" y="925.5" font-size="11" fill="#191919">9</text>
+<path d="M250 929h312.8a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-312.8z" fill="#f47230"><title>16  safe release, Exhaustive: 33</title></path>
+<text x="572.8" y="938.5" font-size="11" fill="#191919">33</text>
+<text x="238" y="979.5" font-size="13" fill="#191919" text-anchor="end">17  safe release</text>
+<path d="M250 956h15.2a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-15.2z" fill="#00b894"><title>17  safe release, Baseline: 2</title></path>
+<text x="275.2" y="965.5" font-size="11" fill="#191919">2</text>
+<path d="M250 969h59.4a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-59.4z" fill="#257de0"><title>17  safe release, Smart: 6.6</title></path>
+<text x="319.36" y="978.5" font-size="11" fill="#191919">6.6</text>
+<path d="M250 982h170.7a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-170.7z" fill="#f47230"><title>17  safe release, Exhaustive: 18.2</title></path>
+<text x="430.72" y="991.5" font-size="11" fill="#191919">18.2</text>
+<text x="238" y="1032.5" font-size="13" fill="#191919" text-anchor="end">18  safe release</text>
+<path d="M250 1009h17.1a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-17.1z" fill="#00b894"><title>18  safe release, Baseline: 2.2</title></path>
+<text x="277.12" y="1018.5" font-size="11" fill="#191919">2.2</text>
+<path d="M250 1022h118.9a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-118.9z" fill="#257de0"><title>18  safe release, Smart: 12.8</title></path>
+<text x="378.88" y="1031.5" font-size="11" fill="#191919">12.8</text>
+<path d="M250 1035h240.8a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-240.8z" fill="#f47230"><title>18  safe release, Exhaustive: 25.5</title></path>
+<text x="500.8" y="1044.5" font-size="11" fill="#191919">25.5</text>
+</svg>

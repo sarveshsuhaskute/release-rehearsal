@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { ToolError } from './errors.ts';
-import type { Failure, RunReport } from './types.ts';
+import { REPORT_FORMAT, type Failure, type RunReport } from './types.ts';
 
 const resultsDir = (workDir: string) => path.join(workDir, 'results');
 const fileOf = (workDir: string, slug: string) => path.join(resultsDir(workDir), slug, 'report.json');
@@ -18,7 +18,9 @@ export function saveReport(workDir: string, report: RunReport): string {
 export function loadReport(workDir: string, slug: string): RunReport | null {
   if (!/^[a-z0-9-]+$/.test(slug)) return null;
   const file = fileOf(workDir, slug);
-  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as RunReport) : null;
+  if (!existsSync(file)) return null;
+  const report = JSON.parse(readFileSync(file, 'utf8')) as RunReport;
+  return report.formatVersion === REPORT_FORMAT ? report : null; // written by another version of the tool: run it again
 }
 
 export function listReports(workDir: string): RunReport[] {

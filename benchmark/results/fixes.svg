@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 230" width="820" height="230" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-label="Suggested fixes for the 12 releases called unsafe. Verified: the changed copy passed a second rehearsal, or every state of the new order was tested.">
+<rect width="820" height="230" fill="#ffffff"/>
+<text x="24" y="32" font-size="18" font-weight="600" fill="#191919">Suggested fixes for the 12 releases called unsafe</text>
+<text x="24" y="54" font-size="13" fill="#666666">Verified: the changed copy passed a second rehearsal, or every state of the new order was tested.</text>
+<line x1="250" y1="72" x2="250" y2="186" stroke="#9a9a9a"/><text x="250" y="204" font-size="12" fill="#666666" text-anchor="middle">0</text>
+<line x1="346" y1="72" x2="346" y2="186" stroke="#e4e4e4"/><text x="346" y="204" font-size="12" fill="#666666" text-anchor="middle">1</text>
+<line x1="442" y1="72" x2="442" y2="186" stroke="#e4e4e4"/><text x="442" y="204" font-size="12" fill="#666666" text-anchor="middle">2</text>
+<line x1="538" y1="72" x2="538" y2="186" stroke="#e4e4e4"/><text x="538" y="204" font-size="12" fill="#666666" text-anchor="middle">3</text>
+<line x1="634" y1="72" x2="634" y2="186" stroke="#e4e4e4"/><text x="634" y="204" font-size="12" fill="#666666" text-anchor="middle">4</text>
+<line x1="730" y1="72" x2="730" y2="186" stroke="#e4e4e4"/><text x="730" y="204" font-size="12" fill="#666666" text-anchor="middle">5</text>
+<text x="730" y="222" font-size="12" fill="#666666" text-anchor="end">releases</text>
+<text x="238" y="92.5" font-size="13" fill="#191919" text-anchor="end">Another order, verified</text>
+<path d="M250 82h476.0a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-476.0z" fill="#257de0"><title>Another order, verified, Releases: 5</title></path>
+<text x="736" y="91.5" font-size="11" fill="#191919">5</text>
+<text x="238" y="119.5" font-size="13" fill="#191919" text-anchor="end">Code change, verified</text>
+<path d="M250 109h188.0a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-188.0z" fill="#257de0"><title>Code change, verified, Releases: 2</title></path>
+<text x="448" y="118.5" font-size="11" fill="#191919">2</text>
+<text x="238" y="146.5" font-size="13" fill="#191919" text-anchor="end">Code change, not verified</text>
+<text x="256" y="145.5" font-size="11" fill="#191919">0</text>
+<text x="238" y="173.5" font-size="13" fill="#191919" text-anchor="end">Advice in words only</text>
+<path d="M250 163h476.0a4 4 0 0 1 4 4v3a4 4 0 0 1 -4 4h-476.0z" fill="#257de0"><title>Advice in words only, Releases: 5</title></path>
+<text x="736" y="172.5" font-size="11" fill="#191919">5</text>
+</svg>

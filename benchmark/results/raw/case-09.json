@@ -1,0 +1,142 @@
+{
+  "id": "case-09",
+  "description": "Return the appointment list inside an object, to make room for a total count.",
+  "migrations": 0,
+  "startedAt": "2026-12-23T21:22:58.647Z",
+  "load": 8,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 4,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, and no safe order exists with the allowed steps.",
+    "seconds": 10.4,
+    "combinationsTested": 4,
+    "combinationsForOrder": 4,
+    "combinationsTotal": 4,
+    "dataChecks": 1,
+    "scenarioRuns": 30,
+    "brokenInOrder": [
+      "combo:old/new/0"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The old page crashed: TypeError: e.map is not a function. The answer of the new backend to GET /api/appointments is an object, but the old page expects a list.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The old page crashed: TypeError: e.map is not a function. The answer of the new backend to GET /api/appointments is an object, but the old page expects a list.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The old page crashed: TypeError: e.map is not a function. The answer of the new backend to GET /api/appointments is an object, but the old page expects a list.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The old page crashed: TypeError: e.map is not a function. The answer of the new backend to GET /api/appointments is an object, but the old page expects a list.",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/0",
+        "mode": "fresh",
+        "cause": "The new page crashed: TypeError: Cannot read properties of undefined (reading 'map'). The answer of the old backend to GET /api/appointments is a list, but the new page expects an object.",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/0",
+        "mode": "fresh",
+        "cause": "The new page crashed: TypeError: Cannot read properties of undefined (reading 'map'). The answer of the old backend to GET /api/appointments is a list, but the new page expects an object.",
+        "known": true
+      }
+    ],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": [
+      {
+        "kind": "advice",
+        "status": "not-tested",
+        "title": "Keep the old answer format for old pages"
+      }
+    ]
+  },
+  "exhaustive": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, and no safe order exists with the allowed steps.",
+    "seconds": 10.9,
+    "combinationsTested": 4,
+    "combinationsForOrder": 4,
+    "combinationsTotal": 4,
+    "dataChecks": 2,
+    "scenarioRuns": 33,
+    "brokenInOrder": [
+      "combo:old/new/0"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The old page crashed: TypeError: e.map is not a function. The answer of the new backend to GET /api/appointments is an object, but the old page expects a list.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The old page crashed: TypeError: e.map is not a function. The answer of the new backend to GET /api/appointments is an object, but the old page expects a list.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The old page crashed: TypeError: e.map is not a function. The answer of the new backend to GET /api/appointments is an object, but the old page expects a list.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The old page crashed: TypeError: e.map is not a function. The answer of the new backend to GET /api/appointments is an object, but the old page expects a list.",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/0",
+        "mode": "fresh",
+        "cause": "The new page crashed: TypeError: Cannot read properties of undefined (reading 'map'). The answer of the old backend to GET /api/appointments is a list, but the new page expects an object.",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/0",
+        "mode": "fresh",
+        "cause": "The new page crashed: TypeError: Cannot read properties of undefined (reading 'map'). The answer of the old backend to GET /api/appointments is a list, but the new page expects an object.",
+        "known": true
+      }
+    ],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": true,
+    "fixes": []
+  }
+}

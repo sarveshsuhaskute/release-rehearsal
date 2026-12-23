@@ -1,6 +1,6 @@
 /**
- * Shared vocabulary of the tool. This file has no runtime imports so that the
- * dashboard can use the same types as the engine.
+ * Shared vocabulary of the tool. This file imports nothing, so that the dashboard
+ * can use the same types as the engine.
  */
 
 export type Version = 'old' | 'new';
@@ -212,8 +212,11 @@ export interface FixSuggestion {
   after: RunReport | null;
 }
 
+/** Raise this number when a field of the report is renamed or removed. */
+export const REPORT_FORMAT = 2;
+
 export interface RunReport {
-  formatVersion: 1;
+  formatVersion: typeof REPORT_FORMAT;
   tool: 'ReleaseRehearsal';
   project: string;
   slug: string;

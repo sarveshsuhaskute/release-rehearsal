@@ -1,0 +1,142 @@
+{
+  "id": "case-08",
+  "description": "Store consultation fees with paise: change the column from integer to numeric.",
+  "migrations": 1,
+  "startedAt": "2026-12-23T21:22:26.497Z",
+  "load": 8,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 8,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, but a safe order exists.",
+    "seconds": 11.8,
+    "combinationsTested": 5,
+    "combinationsForOrder": 5,
+    "combinationsTotal": 8,
+    "dataChecks": 2,
+    "scenarioRuns": 38,
+    "brokenInOrder": [
+      "combo:old/old/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/old/1",
+        "mode": "fresh",
+        "cause": "The answer of the old backend to GET /api/doctors has \"500.00\" (text) in \"fee\", where the old page normally gets \"500\" (a number).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "fresh",
+        "cause": "The answer of the old backend to GET /api/doctors has \"500.00\" (text) in \"fee\", where the old page normally gets \"500\" (a number).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "stale-tab",
+        "cause": "The answer of the old backend to GET /api/appointments has \"500.00\" (text) in \"fee\", where the old page normally gets \"500\" (a number).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "stale-tab",
+        "cause": "The answer of the old backend to GET /api/appointments has \"500.00\" (text) in \"fee\", where the old page normally gets \"500\" (a number).",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "start_new_backend",
+      "retire_old_backend",
+      "migrate",
+      "serve_new_frontend",
+      "retire_old_frontend"
+    ],
+    "rollbackLimit": 2,
+    "agreement": null,
+    "fixes": [
+      {
+        "kind": "reorder",
+        "status": "verified",
+        "title": "Release the same parts in a different order"
+      }
+    ]
+  },
+  "exhaustive": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, but a safe order exists.",
+    "seconds": 18,
+    "combinationsTested": 8,
+    "combinationsForOrder": 8,
+    "combinationsTotal": 8,
+    "dataChecks": 8,
+    "scenarioRuns": 69,
+    "brokenInOrder": [
+      "combo:old/old/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/old/1",
+        "mode": "fresh",
+        "cause": "The answer of the old backend to GET /api/doctors has \"500.00\" (text) in \"fee\", where the old page normally gets \"500\" (a number).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "fresh",
+        "cause": "The answer of the old backend to GET /api/doctors has \"500.00\" (text) in \"fee\", where the old page normally gets \"500\" (a number).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "stale-tab",
+        "cause": "The answer of the old backend to GET /api/appointments has \"500.00\" (text) in \"fee\", where the old page normally gets \"500\" (a number).",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "stale-tab",
+        "cause": "The answer of the old backend to GET /api/appointments has \"500.00\" (text) in \"fee\", where the old page normally gets \"500\" (a number).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/1",
+        "mode": "fresh",
+        "cause": "The answer of the old backend to GET /api/doctors has \"500.00\" (text) in \"fee\", where the new page normally gets \"500\" (a number).",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/1",
+        "mode": "fresh",
+        "cause": "The answer of the old backend to GET /api/doctors has \"500.00\" (text) in \"fee\", where the new page normally gets \"500\" (a number).",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "start_new_backend",
+      "retire_old_backend",
+      "migrate",
+      "serve_new_frontend",
+      "retire_old_frontend"
+    ],
+    "rollbackLimit": 2,
+    "agreement": true,
+    "fixes": []
+  }
+}

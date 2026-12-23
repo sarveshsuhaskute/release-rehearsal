@@ -1,0 +1,68 @@
+{
+  "id": "case-15",
+  "description": "Reword the headings and buttons. No backend or database change.",
+  "migrations": 0,
+  "startedAt": "2026-12-23T21:27:00.564Z",
+  "load": 9.1,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2.3,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 4,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "safe",
+    "headline": "The release order in the config is safe.",
+    "seconds": 6.3,
+    "combinationsTested": 3,
+    "combinationsForOrder": 3,
+    "combinationsTotal": 4,
+    "dataChecks": 3,
+    "scenarioRuns": 21,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": [
+      "start_new_backend",
+      "retire_old_backend",
+      "serve_new_frontend",
+      "retire_old_frontend"
+    ],
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "exhaustive": {
+    "verdict": "safe",
+    "headline": "The release order in the config is safe.",
+    "seconds": 8.7,
+    "combinationsTested": 4,
+    "combinationsForOrder": 4,
+    "combinationsTotal": 4,
+    "dataChecks": 8,
+    "scenarioRuns": 39,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": [
+      "start_new_backend",
+      "retire_old_backend",
+      "serve_new_frontend",
+      "retire_old_frontend"
+    ],
+    "rollbackLimit": null,
+    "agreement": true,
+    "fixes": []
+  }
+}

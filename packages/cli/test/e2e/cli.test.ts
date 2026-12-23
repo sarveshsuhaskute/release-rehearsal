@@ -41,6 +41,9 @@ describe('command line', () => {
     const source = readFileSync(demo('case-15'), 'utf8').replaceAll('./', `${path.join(root, 'demo/build/case-15')}/`);
     writeFileSync(path.join(dir, 'app.yaml'), source.replace('start: node server.mjs', 'start: node missing.mjs'));
     expect(await rehearse('run', path.join(dir, 'app.yaml'))).toMatchObject({ code: 2, err: expect.stringContaining('The old frontend did not start') });
+    writeFileSync(path.join(dir, 'bad.sql'), 'ALTER TABLE nowhere ADD COLUMN x text;');
+    writeFileSync(path.join(dir, 'migration.yaml'), source.replace('migrations: []', 'migrations: [bad.sql]').replace('release_order:', 'release_order:\n  - migrate'));
+    expect(await rehearse('run', path.join(dir, 'migration.yaml'))).toMatchObject({ code: 2, err: expect.stringContaining('The migration bad.sql could not be applied') });
   });
 
   it('answers 0 and writes JSON for a safe release', async () => {

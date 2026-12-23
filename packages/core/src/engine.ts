@@ -7,7 +7,7 @@ import { START, allChecks, allCombinations, allStates, checkKey, checksFor, comb
 import { findSafeOrder, safeOrderExists, type Oracle, type SearchResult } from './search.ts';
 import { Session } from './session.ts';
 import { saveReport } from './store.ts';
-import type { Agreement, Check, CheckResult, Combination, OrderReport, ProgressEvent, ReleaseState, RollbackPoint, RollbackReport, RunReport, StateReport, StepKind } from './types.ts';
+import { REPORT_FORMAT, type Agreement, type Check, type CheckResult, type Combination, type OrderReport, type ProgressEvent, type ReleaseState, type RollbackPoint, type RollbackReport, type RunReport, type StateReport, type StepKind } from './types.ts';
 
 export type Mode = RunReport['mode'];
 
@@ -264,7 +264,7 @@ async function rehearseOnce(config: Config, options: RehearseOptions): Promise<{
     phase = 'Finished';
     const elapsed = Date.now() - started;
     const report: RunReport = {
-      formatVersion: 1,
+      formatVersion: REPORT_FORMAT,
       tool: 'ReleaseRehearsal',
       project: config.name,
       slug: config.slug,

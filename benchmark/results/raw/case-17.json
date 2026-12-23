@@ -1,0 +1,107 @@
+{
+  "id": "case-17",
+  "description": "Record where each appointment was booked, with a default, and show it in the list.",
+  "migrations": 1,
+  "startedAt": "2026-12-23T21:28:02.779Z",
+  "load": 10.1,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 8,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "safe",
+    "headline": "The release order in the config is safe.",
+    "seconds": 6.6,
+    "combinationsTested": 4,
+    "combinationsForOrder": 4,
+    "combinationsTotal": 8,
+    "dataChecks": 3,
+    "scenarioRuns": 27,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": [
+      "migrate",
+      "start_new_backend",
+      "retire_old_backend",
+      "serve_new_frontend",
+      "retire_old_frontend"
+    ],
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "exhaustive": {
+    "verdict": "safe",
+    "headline": "The release order in the config is safe.",
+    "seconds": 18.2,
+    "combinationsTested": 8,
+    "combinationsForOrder": 8,
+    "combinationsTotal": 8,
+    "dataChecks": 8,
+    "scenarioRuns": 69,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"channel\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"channel\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The new backend uses the column \"channel\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The new backend uses the column \"channel\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"channel\", which does not exist before any migration has run.",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The new backend uses the column \"channel\", which does not exist before any migration has run.",
+        "known": true
+      }
+    ],
+    "safeOrder": [
+      "migrate",
+      "start_new_backend",
+      "retire_old_backend",
+      "serve_new_frontend",
+      "retire_old_frontend"
+    ],
+    "rollbackLimit": null,
+    "agreement": true,
+    "fixes": []
+  }
+}

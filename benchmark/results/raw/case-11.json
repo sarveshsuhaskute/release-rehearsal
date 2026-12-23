@@ -1,0 +1,147 @@
+{
+  "id": "case-11",
+  "description": "Store appointment lengths in seconds, as the calendar system does.",
+  "migrations": 1,
+  "startedAt": "2026-12-23T21:24:00.074Z",
+  "load": 7,
+  "baseline": {
+    "verdict": "safe",
+    "headline": "Fully old and fully new both pass. Mixed states were not tested.",
+    "seconds": 2.6,
+    "combinationsTested": 2,
+    "combinationsForOrder": 2,
+    "combinationsTotal": 8,
+    "dataChecks": 0,
+    "scenarioRuns": 6,
+    "brokenInOrder": [],
+    "flakyChecks": 0,
+    "causes": [],
+    "safeOrder": null,
+    "rollbackLimit": null,
+    "agreement": null,
+    "fixes": []
+  },
+  "smart": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, and no safe order exists with the allowed steps.",
+    "seconds": 19.8,
+    "combinationsTested": 8,
+    "combinationsForOrder": 8,
+    "combinationsTotal": 8,
+    "dataChecks": 0,
+    "scenarioRuns": 45,
+    "brokenInOrder": [
+      "combo:old/old/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The answer of the new backend to GET /api/appointments has \"0\" in \"duration\", where the old page normally gets \"30\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The answer of the new backend to GET /api/appointments has \"0\" in \"duration\", where the old page normally gets \"30\".",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The answer of the new backend to GET /api/appointments has \"0\" in \"duration\", where the new page normally gets \"30\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "fresh",
+        "cause": "The answer of the old backend to GET /api/appointments has \"1800\" in \"duration\", where the old page normally gets \"30\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "stale-tab",
+        "cause": "The answer of the old backend to GET /api/appointments has \"1800\" in \"duration\", where the old page normally gets \"30\".",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/1",
+        "mode": "fresh",
+        "cause": "The answer of the old backend to GET /api/appointments has \"1800\" in \"duration\", where the new page normally gets \"30\".",
+        "known": true
+      }
+    ],
+    "safeOrder": null,
+    "rollbackLimit": 0,
+    "agreement": null,
+    "fixes": [
+      {
+        "kind": "advice",
+        "status": "not-tested",
+        "title": "Do not change the meaning of stored values in place"
+      },
+      {
+        "kind": "advice",
+        "status": "not-tested",
+        "title": "Keep the old answer format for old pages"
+      }
+    ]
+  },
+  "exhaustive": {
+    "verdict": "unsafe",
+    "headline": "The release order in the config is unsafe, and no safe order exists with the allowed steps.",
+    "seconds": 13.6,
+    "combinationsTested": 8,
+    "combinationsForOrder": 8,
+    "combinationsTotal": 8,
+    "dataChecks": 0,
+    "scenarioRuns": 45,
+    "brokenInOrder": [
+      "combo:old/old/1"
+    ],
+    "flakyChecks": 0,
+    "causes": [
+      {
+        "check": "combo:old/new/0",
+        "mode": "fresh",
+        "cause": "The answer of the new backend to GET /api/appointments has \"0\" in \"duration\", where the old page normally gets \"30\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/new/0",
+        "mode": "stale-tab",
+        "cause": "The answer of the new backend to GET /api/appointments has \"0\" in \"duration\", where the old page normally gets \"30\".",
+        "known": true
+      },
+      {
+        "check": "combo:new/new/0",
+        "mode": "fresh",
+        "cause": "The answer of the new backend to GET /api/appointments has \"0\" in \"duration\", where the new page normally gets \"30\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "fresh",
+        "cause": "The answer of the old backend to GET /api/appointments has \"1800\" in \"duration\", where the old page normally gets \"30\".",
+        "known": true
+      },
+      {
+        "check": "combo:old/old/1",
+        "mode": "stale-tab",
+        "cause": "The answer of the old backend to GET /api/appointments has \"1800\" in \"duration\", where the old page normally gets \"30\".",
+        "known": true
+      },
+      {
+        "check": "combo:new/old/1",
+        "mode": "fresh",
+        "cause": "The answer of the old backend to GET /api/appointments has \"1800\" in \"duration\", where the new page normally gets \"30\".",
+        "known": true
+      }
+    ],
+    "safeOrder": null,
+    "rollbackLimit": 0,
+    "agreement": true,
+    "fixes": []
+  }
+}
