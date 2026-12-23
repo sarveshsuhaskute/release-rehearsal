@@ -1,0 +1,25 @@
+# The correct answers for the 18 benchmark releases, written by hand before the first benchmark run.
+# Only benchmark/score.ts reads this file. The tool and benchmark/run.ts never do.
+#
+# bug:               the planted bug, or "none" for a safe release
+# broken:            a check in the configured order that must fail because of the planted bug;
+#                    a bug only counts as caught when the tool reports this very check
+# safe_order_exists: whether some order of the allowed steps is safe
+case-01: { bug: renamed column, broken: "combo:old/old/2", safe_order_exists: false }
+case-02: { bug: dropped column, broken: "combo:old/old/1", safe_order_exists: true }
+case-03: { bug: new required field, broken: "combo:old/new/1", safe_order_exists: true }
+case-04: { bug: renamed API field, broken: "combo:old/new/0", safe_order_exists: false }
+case-05: { bug: removed endpoint, broken: "combo:old/new/1", safe_order_exists: true }
+case-06: { bug: changed date format, broken: "combo:old/new/0", safe_order_exists: false }
+case-07: { bug: changed enum value, broken: "combo:old/old/2", safe_order_exists: true }
+case-08: { bug: changed data type, broken: "combo:old/old/1", safe_order_exists: true }
+case-09: { bug: changed response shape, broken: "combo:old/new/0", safe_order_exists: false }
+case-10: { bug: new NOT NULL column, broken: "combo:old/old/2", safe_order_exists: false }
+case-11: { bug: changed unit of a value, broken: "combo:old/old/1", safe_order_exists: false }
+case-12: { bug: split name field, broken: "cross:old/new/1->old/old/1", safe_order_exists: false }
+case-13: { bug: none, safe_order_exists: true }
+case-14: { bug: none, safe_order_exists: true }
+case-15: { bug: none, safe_order_exists: true }
+case-16: { bug: none, safe_order_exists: true }
+case-17: { bug: none, safe_order_exists: true }
+case-18: { bug: none, safe_order_exists: true }

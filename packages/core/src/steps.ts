@@ -35,10 +35,11 @@ export function describeStep(step: Step): string {
 const tidy = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 async function textOf(locator: Locator): Promise<string | null> {
+  if ((await locator.count()) === 0) return null; // not on the page (yet)
   try {
-    return await locator.evaluate((el) => (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el.value : el.textContent ?? ''), undefined, { timeout: 100 });
+    return await locator.evaluate((el) => (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el.value : el.textContent ?? ''), undefined, { timeout: 1000 });
   } catch {
-    return null; // not on the page (yet)
+    return null; // it was removed in the meantime
   }
 }
 
@@ -46,25 +47,31 @@ export interface StepContext {
   page: Page;
   origin: string;
   timeoutMs: number;
-  /** Milliseconds since the page last sent or received anything. */
+  /** Milliseconds since the page last sent or received anything; 0 while a request is open. */
   quietFor: () => number;
   settleMs: number;
 }
 
+const PROBE_PAUSE_MS = 30;
+
 /**
- * Repeats a test until it holds. Gives up early once the page has settled: no traffic and no
- * change for a while. This lets the time limit be long enough for a busy machine without
- * making every real failure slow.
+ * Repeats a test until it holds. Gives up early once the page has settled: no open request and no
+ * change for a while. "A while" is counted in time and in probes. Each probe needs an answer from
+ * the page itself, so on an overloaded computer, where the page is slow, the wait becomes longer.
  */
 async function until<T>(ctx: StepContext, probe: () => Promise<{ ok: boolean; seen: T }>): Promise<{ ok: boolean; seen: T }> {
   const deadline = Date.now() + ctx.timeoutMs;
   let last = await probe();
   let stableSince = Date.now();
+  let quietProbes = 0;
+  const enoughProbes = ctx.settleMs / (PROBE_PAUSE_MS + 10);
   while (!last.ok) {
-    if (Date.now() > deadline || Math.min(ctx.quietFor(), Date.now() - stableSince) > ctx.settleMs) break;
-    await sleep(30);
+    const settled = quietProbes >= enoughProbes && Math.min(ctx.quietFor(), Date.now() - stableSince) > ctx.settleMs;
+    if (settled || Date.now() > deadline) break;
+    await sleep(PROBE_PAUSE_MS);
     const next = await probe();
     if (next.seen !== last.seen) stableSince = Date.now();
+    quietProbes = next.seen === last.seen && ctx.quietFor() > 0 ? quietProbes + 1 : 0;
     last = next;
   }
   return last;

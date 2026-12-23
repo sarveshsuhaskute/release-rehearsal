@@ -31,7 +31,7 @@ export function makeFixture(o: FixtureOptions = {}): Fixture {
   mkdirSync(path.join(dir, 'db'));
   writeFileSync(path.join(dir, 'db/schema.sql'), `
     CREATE TABLE kinds (code text PRIMARY KEY, label text NOT NULL);
-    CREATE TABLE contacts (id serial PRIMARY KEY, name text NOT NULL, phone text);`);
+    CREATE TABLE contacts (id serial PRIMARY KEY, name text NOT NULL, phone text, source text);`);
   writeFileSync(path.join(dir, 'db/seed.sql'), `INSERT INTO kinds VALUES ('home', 'Home'); INSERT INTO contacts (name, phone) VALUES ('Seeded', '111');`);
   const migrations = (o.migrations ?? []).map((sql, i) => {
     writeFileSync(path.join(dir, `db/${i + 1}.sql`), sql);

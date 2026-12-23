@@ -27,5 +27,14 @@
   },
   "allowScripts": {
     "@embedded-postgres/darwin-arm64@18.7.0-beta.19": true
+  },
+  "scripts": {
+    "setup": "node scripts/setup.ts",
+    "demo": "rehearse run demo/build/phone-to-mobile/rehearsal.yaml || test $? -eq 1",
+    "ui": "rehearse ui",
+    "benchmark": "rehearse benchmark",
+    "typecheck": "tsc -p .",
+    "test": "tsc -p . && vitest run",
+    "test:unit": "vitest run --project unit"
   }
 }

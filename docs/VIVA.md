@@ -1,0 +1,76 @@
+# 25 likely viva questions
+
+**1. What problem does the project solve?**
+During a release, old and new parts run together. Teams test only the pure old and the pure new version. The tool tests the mix.
+
+**2. What is a combination, and what is a release state?**
+A combination is one frontend version, one backend version and one database stage. A release state is everything that is live at one moment. It can contain several combinations.
+
+**3. When is a state safe?**
+When every live combination passes all scenarios, and data written through one live backend is read correctly through the other live backend.
+
+**4. When is a release order safe?**
+When every state along it is safe, including the first and the last.
+
+**5. How many combinations are there?**
+Two frontends × two backends × (number of migrations + 1). With 3 migrations: 16.
+
+**6. Why does the old frontend stay live after the new one is served?**
+Because browsers keep old tabs open. The server cannot take a page back. It counts as live until the team retires it, for example by forcing a reload.
+
+**7. What is the stale-tab test, and why is a normal test not enough?**
+The page is loaded before the release and submitted after it. Some data in the page, such as codes in a list, is then out of date. A freshly loaded old page would get the new codes and pass.
+
+**8. Which search algorithm do you use?**
+A\* on the graph of release states. The estimate is the exact number of steps left, so the first order found is a shortest one.
+
+**9. Every complete order has the same length. Why use A\* at all?**
+True, the length is always migrations + 4. The benefit is choosing which states to test. The search goes straight towards the goal and prefers states whose checks are already known.
+
+**10. How do you prove that no safe order exists?**
+The search ends with a set of safe states that can be reached. Every step out of this set leads to a state with a failed check. So the goal cannot be reached with the allowed steps.
+
+**11. What does this proof depend on?**
+On the scenarios and the allowed steps. It is a proof about the tested model, not about everything the app can do.
+
+**12. How do you know that the search is correct?**
+Unit tests compare it with two other methods on 400 random graphs: a breadth-first search and trying every order. Exhaustive mode also checks it on real runs.
+
+**13. How does the tool avoid testing everything?**
+It tests a combination only when a state on the way needs it, stops at the first failure in a state, and never tests anything twice.
+
+**14. How do you catch silent data loss?**
+Each scenario also checks the saved row and what a fresh page shows. A successful answer from the server is not enough.
+
+**15. How is the one-line cause found without AI?**
+By fixed rules on the evidence: database error code, status code, page crash, and comparison with the answers this page normally gets. If no rule fits, it says "cause unknown".
+
+**16. Which fixes can the tool write?**
+Two: a column rename becomes add, copy, sync by trigger, drop later; a renamed API field gets an adapter that accepts both names. For other problems it gives advice.
+
+**17. What does "verified" mean?**
+The fix was put into a copy of the project, and a full rehearsal of that copy passed. It does not mean that the fix is perfect for production.
+
+**18. What is the rollback limit?**
+The first step after which going back to the old version is unsafe, for example after dropping a column. Migrations are not undone in a rollback.
+
+**19. How do you handle flaky tests?**
+Each failure is run twice more. If any run passes, it is called "flaky", not "broken". Flaky checks do not make a release unsafe, but the report shows a warning.
+
+**20. How do you make sure that nothing is left running?**
+Normal clean-up, signal handlers, and a watchdog process. The watchdog notices when the tool dies, even by `kill -9`, and removes the rest. Tests check this.
+
+**21. Why a private PostgreSQL server?**
+It protects the databases of the user, gives access to the server log, and can be deleted as a whole.
+
+**22. Why is each scenario run on its own database?**
+So that one scenario cannot influence another, and a failure can be replayed exactly. Template databases make this fast.
+
+**23. How was the benchmark made fair?**
+The answers were written before the first run and are read only by the scorer. A bug counts as caught only if the tool names the check that the planted bug breaks. Six safe releases measure false alarms.
+
+**24. What is the biggest weakness of the evaluation?**
+I planted the bugs myself, in one small app that I also wrote. Real projects have other bugs, larger data and fewer test ids. The results may not carry over.
+
+**25. What would you do next?**
+Try real open-source releases, support several backend services, test data that was written before a migration, and add more automatic fixes.

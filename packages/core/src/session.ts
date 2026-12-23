@@ -8,6 +8,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { findCause } from './cause.ts';
 import type { Config, Scenario, Step } from './config.ts';
 import { ToolError, messageOf } from './errors.ts';
+import type { ColumnInfo, ColumnRename } from './fix.ts';
 import { Gateway } from './gateway.ts';
 import { checkKey, comboKey, describeCombo } from './model.ts';
 import { Database } from './postgres.ts';
@@ -113,6 +114,7 @@ export class Session {
   #frontends!: Record<Version, RunningApp>;
   #templates: string[] = [];
   #slots: Semaphore;
+  #dropping = new Set<Promise<void>>();
   #closing: Promise<void> | null = null;
   /** API traffic of passed runs on fully old and fully new, by version and scenario. */
   readonly normal: Record<Version, Map<string, Exchange[]>> = { old: new Map(), new: new Map() };
@@ -234,6 +236,13 @@ export class Session {
     });
   }
 
+  #drop(database: string) {
+    const dropping: Promise<void> = this.#database.drop(database)
+      .catch(() => {}) // the whole server is deleted at the end anyway
+      .finally(() => this.#dropping.delete(dropping));
+    this.#dropping.add(dropping);
+  }
+
   #startBackend(version: Version, database: string): Promise<RunningApp> {
     const spec = this.config.apps[version].backend;
     return this.#processes.start({
@@ -270,15 +279,21 @@ export class Session {
         throw new StepFailure(`start the ${version} backend`, e.message);
       }
     };
+    let openRequests = { count: 0 }; // as seen by the current page, which knows about a request before it arrives anywhere
     const newPage = async () => {
       const p = await context.newPage();
+      const requests = { count: 0 };
+      openRequests = requests;
+      p.on('request', () => { requests.count++; });
+      p.on('requestfinished', () => { requests.count--; });
+      p.on('requestfailed', () => { requests.count--; });
       p.on('pageerror', (e) => pageErrors.push(`${e.name}: ${e.message}`));
       p.on('dialog', (d) => void d.dismiss().catch(() => {}));
       return p;
     };
     const steps = async (list: Step[]) => {
       for (const step of list) {
-        const outcome = await runStep({ page: page!, origin: gateway!.origin, timeoutMs: config.stepTimeoutMs, settleMs: config.settleMs, quietFor: () => gateway!.quietFor() }, step);
+        const outcome = await runStep({ page: page!, origin: gateway!.origin, timeoutMs: config.stepTimeoutMs, settleMs: config.settleMs, quietFor: () => (openRequests.count > 0 ? 0 : gateway!.quietFor()) }, step);
         stepLog.push(`${outcome === 'done' ? 'ok' : 'skipped (not in this version)'}: ${describeStep(step)}`);
       }
     };
@@ -359,12 +374,31 @@ export class Session {
       await context.close().catch(() => {});
       await gateway?.close();
       await Promise.all([...backends.values()].map((app) => app.stop()));
-      if (!this.#closing) await this.#database.drop(database);
+      // Dropping makes the server write a checkpoint, which is slow. The next trial does not have to wait for it.
+      if (!this.#closing) this.#drop(database);
     }
+  }
+
+  /** Describes a column as it is just before a migration. Only call this while no trial is running. */
+  async inspectColumn(r: ColumnRename): Promise<ColumnInfo | null> {
+    const database = this.#templates[r.migration]!;
+    const [column] = await this.#database.query<{ type: string; notNull: boolean; defaultValue: string | null }>(database, `
+      SELECT format_type(a.atttypid, a.atttypmod) AS type, a.attnotnull AS "notNull", pg_get_expr(d.adbin, d.adrelid) AS "defaultValue"
+        FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+       WHERE a.attrelid = to_regclass(quote_ident($1)) AND a.attname = $2 AND NOT a.attisdropped`, [r.table, r.old]);
+    if (!column) return null;
+    const dependents = await this.#database.query<{ text: string }>(database, `
+      SELECT pg_get_indexdef(i.indexrelid) AS text FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY (i.indkey)
+       WHERE i.indrelid = to_regclass(quote_ident($1)) AND a.attname = $2
+      UNION ALL
+      SELECT c.conname || ': ' || pg_get_constraintdef(c.oid) FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
+       WHERE c.conrelid = to_regclass(quote_ident($1)) AND a.attname = $2 AND c.contype IN ('c', 'f')`, [r.table, r.old]);
+    return { ...column, dependents: dependents.map((d) => d.text) };
   }
 
   /** For tests: what is running at this moment. */
   async inventory() {
+    await Promise.all(this.#dropping);
     return { processes: this.#processes.count(), databases: await this.#database.list(), templates: this.#templates.length };
   }
 

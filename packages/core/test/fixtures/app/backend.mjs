@@ -1,4 +1,4 @@
-// Options: field=<API name> read=<column> write=<column> flaky=<file> crash=1
+// Options: field=<API name> read=<column> write=<column> extra=<column to fill> flaky=<file> crash=1
 import { existsSync, writeFileSync } from 'node:fs';
 import express from 'express';
 import pg from 'pg';
@@ -6,6 +6,7 @@ const option = (name, fallback) => process.argv.find((a) => a.startsWith(`${name
 const field = option('field', 'phone');
 const read = option('read', 'phone');
 const write = option('write', read);
+const extra = option('extra');
 const flaky = option('flaky');
 if (option('crash')) throw new Error('missing setting CLINIC_KEY');
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
@@ -20,7 +21,7 @@ app.post('/api/contacts', async (req, res) => {
     throw new Error('temporary problem');
   }
   if ((await db.query('SELECT 1 FROM kinds WHERE code = $1', [req.body.kind])).rowCount === 0) return res.status(400).json({ error: `unknown kind ${req.body.kind}` });
-  await db.query(`INSERT INTO contacts (name, ${write}) VALUES ($1, $2)`, [req.body.name, req.body[field] ?? null]);
+  await db.query(`INSERT INTO contacts (name, ${write}${extra ? `, ${extra}` : ''}) VALUES ($1, $2${extra ? `, 'web'` : ''})`, [req.body.name, req.body[field] ?? null]);
   res.status(201).json({ ok: true });
 });
 app.use((err, _req, res, _next) => {

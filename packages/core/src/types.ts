@@ -221,6 +221,8 @@ export interface RunReport {
   mode: 'smart' | 'exhaustive' | 'baseline';
   startedAt: string;
   durationMs: number;
+  /** Time without building and rehearsing fixes. */
+  rehearsalMs: number;
   verdict: 'safe' | 'unsafe';
   headline: string;
   assumptions: string[];

@@ -1,5 +1,5 @@
 /** The release state model: which states exist, which steps link them, which checks each needs. */
-import type { Check, Combination, Live, OrderStep, ReleaseState, StepKind, Version } from './types.ts';
+import type { Check, Combination, Live, OrderStep, ReleaseState, RunReport, StepKind, Version } from './types.ts';
 
 export const START: ReleaseState = { frontends: 'old', backends: 'old', stage: 0 };
 
@@ -136,4 +136,10 @@ export function describeCheck(check: Check): string {
   const { writer: w, reader: r } = check;
   const part = (c: Combination) => `${c.backend} backend (${c.frontend} frontend)`;
   return `data written through the ${part(w)} and read through the ${part(r)}, database stage ${w.stage}`;
+}
+
+/** Failures that happen in some state of the configured order. The others only matter for other orders or after a rollback. */
+export function failuresInOrder(report: RunReport): Set<string> {
+  const failed = new Set(report.configured.states.flatMap((s) => s.failedChecks));
+  return new Set(report.checks.filter((c) => failed.has(c.key)).flatMap((c) => c.failureIds));
 }

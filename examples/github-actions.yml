@@ -1,0 +1,45 @@
+# Example: rehearse every pull request that changes the app or its migrations.
+# Copy this file to .github/workflows/release-rehearsal.yml and adjust the paths.
+name: Release rehearsal
+
+on:
+  pull_request:
+    paths: ["app/**", "migrations/**", "rehearsal.yaml"]
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The new version: the code of this pull request.
+      - uses: actions/checkout@v4
+        with: { path: new }
+      # The old version: what is live now.
+      - uses: actions/checkout@v4
+        with: { path: old, ref: "${{ github.base_ref }}" }
+      # The tool itself.
+      - uses: actions/checkout@v4
+        with: { path: tool, repository: "your-name/release-rehearsal" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+
+      - run: npm ci && npm run build
+        working-directory: old
+      - run: npm ci && npm run build
+        working-directory: new
+      - run: npm ci && npx playwright install --with-deps chromium && npm run setup
+        working-directory: tool
+
+      # Exit code 0 = safe, 1 = unsafe, 2 = tool or config error. 1 and 2 stop the pull request.
+      - name: Rehearse the release
+        run: node tool/packages/cli/bin/rehearse.js run new/rehearsal.yaml --output rehearsal.json
+
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rehearsal
+          path: |
+            rehearsal.json
+            .rehearsal/results
+          include-hidden-files: true

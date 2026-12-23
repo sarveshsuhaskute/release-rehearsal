@@ -1,10 +1,12 @@
 /** Runs a complete rehearsal and builds the report. */
 import { mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
-import type { Config } from './config.ts';
+import { loadConfig, type Config } from './config.ts';
+import { buildAdvice, buildCodeFix, buildReorderFix, findFieldRenames, replaceOrder, type FixPlan } from './fix.ts';
 import { START, allChecks, allCombinations, allStates, checkKey, checksFor, comboKey, combosInCheck, describeCheck, describeStep, goal, stateKey, versions, walk } from './model.ts';
 import { findSafeOrder, safeOrderExists, type Oracle, type SearchResult } from './search.ts';
 import { Session } from './session.ts';
+import { saveReport } from './store.ts';
 import type { Agreement, Check, CheckResult, Combination, OrderReport, ProgressEvent, ReleaseState, RollbackPoint, RollbackReport, RunReport, StateReport, StepKind } from './types.ts';
 
 export type Mode = RunReport['mode'];
@@ -14,6 +16,8 @@ export interface RehearseOptions {
   /** Where the private database server and the results are kept. */
   workDir: string;
   onProgress?: (event: ProgressEvent) => void;
+  /** Suggest and rehearse fixes when the configured order is unsafe. Default: true. */
+  suggestFixes?: boolean;
 }
 
 export const ASSUMPTIONS = [
@@ -123,7 +127,7 @@ async function checkRollback(order: StepKind[], which: RollbackReport['order'], 
 }
 
 /** Confirms that the smart search and the full table of results lead to the same answer. */
-async function compareModes(names: string[], ledger: Ledger): Promise<{ agreement: Agreement; replay: SearchResult; combinations: number }> {
+async function compareModes(names: string[], ledger: Ledger): Promise<{ agreement: Agreement; replay: SearchResult }> {
   const n = names.length;
   const asked = new Set<string>();
   const oracle: Oracle = {
@@ -139,11 +143,10 @@ async function compareModes(names: string[], ledger: Ledger): Promise<{ agreemen
   const exists = safeOrderExists(n, (s) => table.get(stateKey(s))!);
   const orderHolds = replay.order === null || walk(replay.order, n).every((s) => table.get(stateKey(s)));
   const agree = exists === (replay.order !== null) && orderHolds;
-  const combinations = [...asked].filter((k) => k.startsWith('combo:')).length;
   const detail = agree
     ? `Both methods agree: ${exists ? 'a safe order exists, and every state along the one that was found is safe in the full table' : 'no safe order exists'}.`
     : `The methods disagree: the search ${replay.order ? 'found' : 'did not find'} an order, but the full table says that ${exists ? 'one exists' : 'none exists'}.`;
-  return { agreement: { agree, detail }, replay, combinations };
+  return { agreement: { agree, detail }, replay };
 }
 
 function headline(configured: OrderReport, search: SearchResult, native: { old: boolean; new: boolean }, mode: Mode): string {
@@ -155,7 +158,35 @@ function headline(configured: OrderReport, search: SearchResult, native: { old: 
   return 'The release order in the config is unsafe, and no safe order exists with the allowed steps.';
 }
 
+/** Rehearses a release and, when its order is unsafe, builds and rehearses a fix. */
 export async function rehearse(config: Config, options: RehearseOptions): Promise<RunReport> {
+  const started = Date.now();
+  const { report, plan } = await rehearseOnce(config, options);
+  if (plan) {
+    const say = (event: ProgressEvent) => options.onProgress?.({ phase: 'Rehearsing the suggested fix', message: event.message, trialsRun: event.trialsRun });
+    const again = () => rehearseOnce(loadConfig(plan.configPath), { ...options, mode: 'smart', onProgress: say, suggestFixes: false });
+    let { report: after } = await again();
+    if (!after.configured.safe && after.search.order) {
+      // Another order is safe for the fixed copy: write it into its config and rehearse exactly that.
+      replaceOrder(plan.configPath, after.search.order.steps.map((s) => s.kind));
+      ({ report: after } = await again());
+    }
+    plan.suggestion.after = after;
+    plan.suggestion.status = after.configured.safe ? 'verified' : 'failed';
+    report.fixes.push(plan.suggestion);
+    saveReport(options.workDir, after);
+  }
+  if (report.verdict === 'unsafe' && options.mode !== 'baseline' && options.suggestFixes !== false) {
+    const reorder = buildReorderFix(report);
+    if (reorder) report.fixes.push(reorder);
+    if (!report.fixes.some((f) => f.status === 'verified')) report.fixes.push(...buildAdvice(config, report));
+  }
+  report.durationMs = Date.now() - started;
+  saveReport(options.workDir, report);
+  return report;
+}
+
+async function rehearseOnce(config: Config, options: RehearseOptions): Promise<{ report: RunReport; plan: FixPlan | null }> {
   const started = Date.now();
   const names = config.migrations.map((m) => m.name);
   const n = names.length;
@@ -222,6 +253,7 @@ export async function rehearse(config: Config, options: RehearseOptions): Promis
     const checks = [...ledger.results.values()];
     const flaky = checks.filter((c) => c.verdict === 'flaky').length;
     phase = 'Finished';
+    const elapsed = Date.now() - started;
     const report: RunReport = {
       formatVersion: 1,
       tool: 'ReleaseRehearsal',
@@ -231,7 +263,8 @@ export async function rehearse(config: Config, options: RehearseOptions): Promis
       configPath: config.path,
       mode: options.mode,
       startedAt: new Date(started).toISOString(),
-      durationMs: 0,
+      durationMs: elapsed,
+      rehearsalMs: elapsed,
       verdict: verdict ? 'safe' : 'unsafe',
       headline: headline(configured, search, native, options.mode),
       assumptions: ASSUMPTIONS,
@@ -254,7 +287,12 @@ export async function rehearse(config: Config, options: RehearseOptions): Promis
       agreement,
       fixes: [],
     };
-    return report;
+    let plan: FixPlan | null = null;
+    if (options.mode !== 'baseline' && options.suggestFixes !== false && !configured.safe && native.old && native.new) {
+      const routes = findFieldRenames(session.normal.old, session.normal.new);
+      plan = await buildCodeFix(config, path.join(options.workDir, 'fixes', config.slug), routes, (r) => active.inspectColumn(r));
+    }
+    return { report, plan };
   } finally {
     await session.close();
     say({ message: 'Everything was stopped and cleaned up' });
