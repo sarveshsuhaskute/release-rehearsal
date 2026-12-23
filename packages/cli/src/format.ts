@@ -72,7 +72,7 @@ export function formatReport(r: RunReport): string {
   }
   if (r.fixes.length) out.push(heading('Suggested fixes'), r.fixes.map(fix).join('\n\n'));
   const c = r.counts;
-  out.push(heading('Effort'), `  Combinations tested: ${c.combinationsTested} of ${c.combinationsTotal}${r.mode === 'smart' ? ` (${c.combinationsForOrder} for the release order, the rest for the rollback check)` : ''}`,
+  out.push(heading('Effort'), `  Combinations tested: ${c.combinationsTested} of ${c.combinationsTotal}${r.mode === 'smart' && c.combinationsForOrder < c.combinationsTested ? ` (${c.combinationsForOrder} for the release order, the rest for the rollback check)` : ''}`,
     `  Data checks between backends: ${c.crossChecksRun} of ${c.crossChecksTotal}`, `  Scenario runs: ${c.trialsRun}`, `  Time: ${(r.durationMs / 1000).toFixed(1)} s`);
   if (r.agreement) out.push(`  ${r.agreement.agree ? green('✔') : red('✘')} ${r.agreement.detail}`);
   if (r.warnings.length) out.push(heading('Warnings'), ...r.warnings.map((w) => yellow(`  ${w}`)));

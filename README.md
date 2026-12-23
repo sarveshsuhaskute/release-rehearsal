@@ -14,6 +14,8 @@ Give the tool an old and a new version of a web app. It
 
 The tool uses no AI. The same input gives the same result.
 
+![The dashboard after rehearsing the phone-to-mobile release](docs/images/overview.png)
+
 ## Setup
 
 You need Node.js 22.18 or newer (24 recommended) on macOS or Linux. Docker is not needed. If PostgreSQL 13 or newer is installed, its programs are used; otherwise the tool uses the copy that `npm install` brings along.
@@ -30,7 +32,7 @@ npm run setup
 npm run demo
 ```
 
-`setup` downloads a test browser (about 100 MB), prepares PostgreSQL, and builds the dashboard and the demo releases. `demo` rehearses the phone-to-mobile release. It takes one to two minutes.
+`setup` downloads a test browser (about 100 MB), prepares PostgreSQL, and builds the dashboard and the demo releases. `demo` rehearses the phone-to-mobile release. It takes about half a minute on a quiet M3 Pro.
 
 ## Commands
 

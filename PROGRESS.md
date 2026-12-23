@@ -9,6 +9,17 @@
 | 5 | Fix suggester | done |
 | 6 | CLI and dashboard | done |
 | 7 | 18 cases and benchmark | done |
-| 8 | Documents and final check | |
+| 8 | Documents and final check | done |
 
-To resume: run `npm install`, `npm run setup`, `npm test`, then continue with the first phase that is not done.
+## Final check
+
+| Item | Result |
+|---|---|
+| `npm install`, `npm run setup`, `npm run demo` in a fresh clone | works (the test browser was already on the computer) |
+| All tests | 67 of 67 pass |
+| Benchmark on all 18 releases | done, results in `benchmark/results` |
+| phone-to-mobile: failure, evidence, verified fix, safe order | shown in the terminal and in the dashboard |
+| Dashboard checked with screenshots | done, pictures in `docs/images` |
+| Documents match the numbers | checked against `benchmark/results/summary.json` |
+
+Next ideas are in `docs/REPORT.md`, section 7.

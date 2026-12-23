@@ -123,6 +123,14 @@ Smart mode took 31 % less time in total. But for four releases (06, 10, 11, 12) 
 
 Only two of the twelve bugs are of a kind that the tool can fix by changing code: a renamed column and a renamed API field. The example `phone-to-mobile` combines both and is also fixed and verified. It is not part of the benchmark.
 
+### 4.6 The phone-to-mobile example
+
+![A failure with its evidence](images/failure.png)
+
+The old page was opened before the release and submitted afterwards. The picture shows the cause, what the user saw, and the request and response. The next picture compares the release before and after the generated fix.
+
+![Before and after the fix](images/fix.png)
+
 ## 5. Discussion
 
 **Question 1.** Mixed states can be run automatically. An average release took 13 seconds in smart mode, which is acceptable for a check on every pull request of a small app.

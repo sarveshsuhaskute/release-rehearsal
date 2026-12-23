@@ -13,13 +13,13 @@ Say: "A clinic renames `phone` to `mobile`. The old version passes all tests. Th
 
 Say: "Each cell is a real run: a real browser, a real server and a clean PostgreSQL database."
 
-If it takes too long, continue with the saved result: reload the page after the run, or show the terminal output of `npm run demo`.
+The run takes about half a minute on a quiet computer. While it runs, explain the rows: page version, backend version, and data that crosses between the backends.
 
 ## 1:30 The result (60 seconds)
 
 1. Point at the corners of the grid: old + old before migrations passes, new + new after the migration passes. "This is what normal testing sees."
 2. Point at the red cells. "This is what normal testing misses."
-3. Point at **No safe order exists**: every possible first step fails.
+3. Point at **No safe order exists**: every possible order runs into a failure, and the page lists the steps where it happens.
 
 ## 2:30 The evidence (60 seconds)
 
@@ -44,5 +44,5 @@ Show `benchmark/results/detection.svg` and `combinations.svg`. Say the numbers, 
 | Problem | What to do |
 |---|---|
 | Port 4300 is in use | `npx rehearse ui --port 4400` |
-| The run is slow | use the saved result, it stays in the dashboard |
+| The run is slow | show the terminal output of the `npm run demo` that you ran before |
 | The browser is missing | `npm run setup` |
