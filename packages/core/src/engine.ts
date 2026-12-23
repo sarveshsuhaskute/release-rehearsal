@@ -31,19 +31,25 @@ export const ASSUMPTIONS = [
 class Ledger implements Oracle {
   readonly results = new Map<string, CheckResult>();
   readonly tested = new Set<string>();
+  #started = new Map<string, Promise<CheckResult>>();
   #run: (check: Check) => Promise<CheckResult>;
 
   constructor(run: (check: Check) => Promise<CheckResult>) {
     this.#run = run;
   }
 
-  async result(check: Check): Promise<CheckResult> {
+  /** Runs a check, or returns the earlier answer. A check that is running already is not started again. */
+  result(check: Check): Promise<CheckResult> {
     const key = checkKey(check);
-    const known = this.results.get(key);
-    if (known) return known;
-    const result = await this.#run(check);
-    this.results.set(key, result);
-    if (check.type === 'combination') this.tested.add(comboKey(check.combo));
+    let result = this.#started.get(key);
+    if (!result) {
+      result = this.#run(check).then((r) => {
+        this.results.set(key, r);
+        if (check.type === 'combination') this.tested.add(comboKey(check.combo));
+        return r;
+      });
+      this.#started.set(key, result);
+    }
     return result;
   }
 
@@ -64,9 +70,8 @@ class Ledger implements Oracle {
     return { safe: failed.length ? false : checks.every(Boolean) ? true : null, failed };
   }
 
-  /** Runs every check of a state. Data checks are left out when one of their combinations is broken. */
-  async testFully(state: ReleaseState): Promise<void> {
-    const checks = checksFor(state);
+  /** Runs all given checks. Data checks are left out when one of their combinations is broken. */
+  async testAll(checks: Check[]): Promise<void> {
     await Promise.all(checks.filter((c) => c.type === 'combination').map((c) => this.result(c)));
     await Promise.all(checks.filter((c) => c.type === 'crossData' && !this.memberBroken(c)).map((c) => this.result(c)));
   }
@@ -95,6 +100,7 @@ function orderReport(order: StepKind[], names: string[], ledger: Ledger): OrderR
 async function checkRollback(order: StepKind[], which: RollbackReport['order'], migrationCount: number, ledger: Ledger): Promise<RollbackReport> {
   const points: RollbackPoint[] = [];
   const states = walk(order, migrationCount).slice(1);
+  await ledger.testAll(states.map((s) => ({ type: 'combination', combo: { frontend: 'old', backend: 'old', stage: s.stage } })));
   for (const [i, state] of states.entries()) {
     const stage = state.stage;
     const old: Combination = { frontend: 'old', backend: 'old', stage };
@@ -222,13 +228,11 @@ async function rehearseOnce(config: Config, options: RehearseOptions): Promise<{
     let rollback: RollbackReport | null = null;
     if (options.mode === 'exhaustive') {
       phase = 'All combinations';
-      const checks = allChecks(n);
-      await Promise.all(checks.filter((c) => c.type === 'combination').map((c) => ledger.result(c)));
-      await Promise.all(checks.filter((c) => c.type === 'crossData' && !ledger.memberBroken(c)).map((c) => ledger.result(c)));
+      await ledger.testAll(allChecks(n));
     }
     if (options.mode !== 'baseline') {
       phase = 'Configured order';
-      for (const state of walk(config.releaseOrder, n)) await ledger.testFully(state);
+      await ledger.testAll(walk(config.releaseOrder, n).flatMap(checksFor));
     }
     const configured = orderReport(config.releaseOrder, names, ledger);
     if (options.mode === 'exhaustive') {
@@ -253,7 +257,9 @@ async function rehearseOnce(config: Config, options: RehearseOptions): Promise<{
 
     const verdict = options.mode === 'baseline' ? (native.old && native.new) : configured.safe;
     const all = allChecks(n);
-    const checks = [...ledger.results.values()];
+    // Checks finish in any order; the report always lists them in the same one.
+    const checks = all.map((c) => ledger.results.get(checkKey(c))).filter((r) => r !== undefined);
+    const failures = checks.flatMap((c) => c.failureIds.map((id) => active.failures.get(id)!));
     const flaky = checks.filter((c) => c.verdict === 'flaky').length;
     phase = 'Finished';
     const elapsed = Date.now() - started;
@@ -278,7 +284,7 @@ async function rehearseOnce(config: Config, options: RehearseOptions): Promise<{
       search: { ...search, found: search.order !== null, order: search.order ? orderReport(search.order, names, ledger) : null },
       rollback,
       checks,
-      failures: [...session.failures.values()],
+      failures,
       counts: {
         combinationsTested: ledger.tested.size,
         combinationsTotal: allCombinations(n).length,

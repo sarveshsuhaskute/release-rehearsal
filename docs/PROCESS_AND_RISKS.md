@@ -28,8 +28,8 @@ Chance and effect: 1 = low, 3 = high. Score = chance × effect.
 | ID | Risk | Chance | Effect | Score | How it is reduced | What happened |
 |---|---|---|---|---|---|---|
 | R1 | Processes or databases stay behind after a crash | 3 | 3 | 9 | Watchdog process, signal handlers, private server folder; tests with Ctrl+C, kill, `kill -9` and a thrown error | All four tests pass |
-| R2 | Slow computer makes good releases look broken | 3 | 3 | 9 | Long time limits, early stop only when the page has settled, two reruns, "flaky" label | Happened with the first version; the settle rule was added |
-| R3 | Too many combinations to test | 2 | 2 | 4 | Smart search, template databases, parallel runs | Measured in the benchmark |
+| R2 | Slow computer makes good releases look broken | 3 | 3 | 9 | Long time limits, early stop only when the page has settled, two reruns, "flaky" label | Happened once during development on an overloaded computer; the rule was made stricter |
+| R3 | Too many combinations to test | 2 | 2 | 4 | Smart search, template databases, parallel runs | The first search saved nothing in one case and was replaced; see the benchmark for the result |
 | R4 | Tool reports a wrong cause | 2 | 3 | 6 | Rules only repeat facts from the evidence; otherwise "cause unknown" | Unit tests for each rule |
 | R5 | A generated fix is wrong | 2 | 3 | 6 | Work on a copy; "verified" only after a second rehearsal | Both kinds of fix are rehearsed |
 | R6 | The search has a bug | 2 | 3 | 6 | Compare with two other methods on 400 random graphs; exhaustive mode | All agree |
