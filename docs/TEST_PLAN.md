@@ -40,6 +40,7 @@ Run everything except the benchmark with `npm test`.
 | T-19 | Dashboard: run by keyboard, live progress, failure page, replay, before and after | works, no errors in the page |
 | T-20 | Dashboard: request from another website, path tricks | refused |
 | T-21 | Benchmark: only the scorer reads the answers; scoring rules | as described |
+| T-22 | A page that sends the user on right after loading; elements named by CSS selector; ids and times that differ in every run | followed; found; not named as a cause |
 
 ## 4. Results
 
@@ -47,18 +48,18 @@ Run with `npm test` on 24 December 2026 on an Apple M3 Pro with Node 24. The ful
 
 | Level | Test files | Tests | Passed | Failed | Skipped |
 |---|---|---|---|---|---|
-| Unit | 7 | 41 | 41 | 0 | 0 |
-| Integration | 4 | 18 | 18 | 0 | 0 |
+| Unit | 7 | 43 | 43 | 0 | 0 |
+| Integration | 4 | 19 | 19 | 0 | 0 |
 | End to end | 2 | 8 | 8 | 0 | 0 |
-| **All** | **13** | **67** | **67** | **0** | **0** |
+| **All** | **13** | **70** | **70** | **0** | **0** |
 
-Time: 147 seconds. The type check also passes without errors.
+Time: 369 seconds on a busy computer; an earlier run on a quiet one took 147 seconds. The type check also passes without errors.
 
 The benchmark results are in the [report](REPORT.md), section 4: 12 of 12 planted bugs caught, 0 of 6 false alarms.
 
 ### Code coverage
 
-Measured with `npm run test:coverage` on 24 December 2026, with the same 67 tests.
+Measured with `npm run test:coverage` on 24 December 2026, with the 67 tests that existed then. Three small tests were added afterwards.
 
 | Part | Statements | Branches | Functions | Lines |
 |---|---|---|---|---|
@@ -82,7 +83,11 @@ How to read this:
 | The search tested all combinations when no safe order exists | benchmark | new search |
 | Smart mode was slower than exhaustive mode | benchmark | run all checks of the planned order in parallel |
 | `npm test` did not start although each group worked alone | full run | separate order for each group |
+| Clicks were lost on pages that are drawn by the server; then a first fix failed on redirecting pages | rehearsal of a real release | wait until the page is idle, also after a redirect |
 | The dashboard crashed when an old build met a new report | end-to-end test | build before testing; reports carry a format number |
+
+### A real release
+Umami 2.17.0 to 2.18.0 was rehearsed in smart and exhaustive mode. All 16 verdicts matched a prediction that was committed before the first run. See [RESULT.md](../real-world/umami/RESULT.md).
 
 ### Checked by eye
 The dashboard was opened in a browser and checked with screenshots: overview, live progress, failure page, and before-and-after page.

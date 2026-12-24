@@ -4,83 +4,86 @@ Three messages between the tests ("Stopping" and "Unexpected error: bug in the t
  RUN  v5.1.2 .
 
  ✓ |unit| packages/core/test/unit/model.test.ts > release state model > counts states, combinations and checks 2ms
- ✓ |unit| packages/core/test/unit/model.test.ts > release state model > allows only the five steps, each in its place 0ms
- ✓ |unit| packages/core/test/unit/model.test.ts > release state model > knows the exact distance to the goal in every state 1ms
- ✓ |unit| packages/core/test/unit/model.test.ts > release state model > asks for every live combination, and for data checks only while two backends are live 0ms
- ✓ |unit| packages/core/test/unit/model.test.ts > release state model > rejects an order with an impossible step 0ms
- ✓ |unit| packages/core/test/unit/cause.test.ts > one-line causes > names the required column that was left empty 1ms
+ ✓ |unit| packages/core/test/unit/model.test.ts > release state model > allows only the five steps, each in its place 1ms
+ ✓ |unit| packages/core/test/unit/model.test.ts > release state model > knows the exact distance to the goal in every state 2ms
+ ✓ |unit| packages/core/test/unit/model.test.ts > release state model > asks for every live combination, and for data checks only while two backends are live 1ms
+ ✓ |unit| packages/core/test/unit/model.test.ts > release state model > rejects an order with an impossible step 1ms
+ ✓ |unit| packages/core/test/unit/cause.test.ts > one-line causes > names the required column that was left empty 3ms
  ✓ |unit| packages/core/test/unit/cause.test.ts > one-line causes > names a missing endpoint and repeats the message of a rejected request 0ms
  ✓ |unit| packages/core/test/unit/cause.test.ts > one-line causes > explains a page crash by the changed answer 0ms
  ✓ |unit| packages/core/test/unit/cause.test.ts > one-line causes > explains a wrong value by the field that differs from normal traffic 0ms
+ ✓ |unit| packages/core/test/unit/cause.test.ts > one-line causes > does not name ids, times or tokens that differ in every run 0ms
  ✓ |unit| packages/core/test/unit/cause.test.ts > one-line causes > says "cause unknown" instead of guessing 0ms
  ✓ |unit| packages/core/test/unit/cause.test.ts > one-line causes > does not blame a database error when the request itself succeeded 0ms
- ✓ |unit| benchmark/scoring.test.ts > scoring > counts a bug as caught only when the right check is named 1ms
- ✓ |unit| benchmark/scoring.test.ts > scoring > counts an alarm on a safe release as false, for the tool and the baseline 0ms
- ✓ |unit| benchmark/scoring.test.ts > scoring > notices when the two modes disagree 0ms
- ✓ |unit| benchmark/scoring.test.ts > scoring > writes valid CSV and SVG 0ms
- ✓ |unit| benchmark/scoring.test.ts > honesty of the benchmark > only the scorer reads the answers; the tool does not even know the case names 2ms
- ✓ |unit| packages/core/test/unit/store.test.ts > saved reports > finds reports and failures again 4ms
- ✓ |unit| packages/core/test/unit/store.test.ts > saved reports > ignores reports in another format and names that are not names 1ms
+ ✓ |unit| packages/core/test/unit/store.test.ts > saved reports > finds reports and failures again 8ms
+ ✓ |unit| packages/core/test/unit/store.test.ts > saved reports > ignores reports in another format and names that are not names 2ms
+ ✓ |unit| benchmark/scoring.test.ts > scoring > counts a bug as caught only when the right check is named 10ms
+ ✓ |unit| benchmark/scoring.test.ts > scoring > counts an alarm on a safe release as false, for the tool and the baseline 2ms
+ ✓ |unit| benchmark/scoring.test.ts > scoring > notices when the two modes disagree 5ms
+ ✓ |unit| benchmark/scoring.test.ts > scoring > writes valid CSV and SVG 1ms
+ ✓ |unit| benchmark/scoring.test.ts > honesty of the benchmark > only the scorer reads the answers; the tool does not even know the case names 7ms
  ✓ |unit| packages/core/test/unit/fix.test.ts > finding column renames > reads the usual ways to write one 2ms
  ✓ |unit| packages/core/test/unit/fix.test.ts > finding column renames > ignores renamed tables and constraints 0ms
- ✓ |unit| packages/core/test/unit/fix.test.ts > finding renamed API fields > compares requests and answers of both versions and generalises ids in the path 0ms
+ ✓ |unit| packages/core/test/unit/fix.test.ts > finding renamed API fields > compares requests and answers of both versions and generalises ids in the path 1ms
  ✓ |unit| packages/core/test/unit/fix.test.ts > finding renamed API fields > does not guess when values differ, are empty, or fit more than one name 0ms
- ✓ |unit| packages/core/test/unit/fix.test.ts > the Express adapter > adds the missing name to requests and answers, whichever name came in 2ms
+ ✓ |unit| packages/core/test/unit/fix.test.ts > the Express adapter > adds the missing name to requests and answers, whichever name came in 5ms
  ✓ |unit| packages/core/test/unit/fix.test.ts > the Express adapter > leaves other routes and existing values alone 0ms
  ✓ |unit| packages/core/test/unit/fix.test.ts > the Express adapter > is installed right after the JSON parser, in both module styles 0ms
- ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > accepts a complete file, resolves paths and fills in defaults 13ms
+ ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > accepts a complete file, resolves paths and fills in defaults 12ms
  ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > accepts a release without migrations 3ms
- ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > names a missing file, broken YAML, and an unsupported version 4ms
- ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > reports missing folders and files together 2ms
- ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > reports missing and unknown settings by name 3ms
- ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > rejects scenarios that cannot detect anything, bad steps and duplicate ids 4ms
- ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > explains what is wrong with a release order 4ms
- ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > finds an order of minimal length and tests only part of the combinations when all is well 10ms
+ ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > names a missing file, broken YAML, and an unsupported version 6ms
+ ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > reports missing folders and files together 4ms
+ ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > reports missing and unknown settings by name 5ms
+ ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > rejects scenarios that cannot detect anything, bad steps and duplicate ids 7ms
+ ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > accepts a CSS selector instead of a test id, but not both or neither 7ms
+ ✓ |unit| packages/core/test/unit/config.test.ts > loadConfig > explains what is wrong with a release order 5ms
+ ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > finds an order of minimal length and tests only part of the combinations when all is well 13ms
  ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > moves a column drop to after the old backend is retired 1ms
  ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > serves the new frontend first when the new backend rejects old pages 1ms
  ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > proves that no order exists when old and new cannot talk to each other 1ms
- ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > proves that no order exists when only the data check between the backends fails 2ms
- ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > reports no order when the first or the last state is broken 1ms
- ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > stops as soon as the known failures block every order 2ms
- ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > never asks for the same check twice and asks nothing when everything is known 2ms
- ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > agrees with two other methods on 400 random releases, and its proof is complete 477ms
- ✓ |integration| packages/core/test/integration/engine.test.ts > complete rehearsals > confirms a safe release and marks no rollback limit 6081ms
- ✓ |integration| packages/core/test/integration/engine.test.ts > complete rehearsals > finds a better order for a dropped column, and the step after which rollback is unsafe 7769ms
- ✓ |integration| packages/core/test/integration/fix.test.ts > suggested fixes > fixes a rename in the database and the API, verifies it, and leaves the original alone 21609ms
- ✓ |integration| packages/core/test/integration/fix.test.ts > suggested fixes > gives advice, and no "verified" label, when it cannot write a fix 16260ms
- ✓ |integration| packages/core/test/integration/session.test.ts > running combinations > passes on a healthy release and leaves only the templates and frontends running 3777ms
- ✓ |integration| packages/core/test/integration/engine.test.ts > complete rehearsals > proves that no order exists when the backends write different columns 30391ms
- ✓ |integration| packages/core/test/integration/session.test.ts > running combinations > collects complete evidence and a cause for a renamed column 5626ms
- ✓ |integration| packages/core/test/integration/session.test.ts > running combinations > catches silent data loss even though every answer was successful 2789ms
- ✓ |integration| packages/core/test/integration/session.test.ts > running combinations > reports a backend that does not start, with the reason from its log 1623ms
- ✓ |integration| packages/core/test/integration/session.test.ts > running combinations > labels a failure that does not repeat as flaky, not broken 3425ms
- ✓ |integration| packages/core/test/integration/session.test.ts > stale tab > finds a failure that only a page opened before the release can have 5901ms
- ✓ |integration| packages/core/test/integration/engine.test.ts > complete rehearsals > smart and exhaustive mode agree, and smart mode tests fewer combinations 17437ms
- ✓ |integration| packages/core/test/integration/engine.test.ts > complete rehearsals > baseline mode tests only fully old and fully new 2246ms
+ ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > proves that no order exists when only the data check between the backends fails 3ms
+ ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > reports no order when the first or the last state is broken 3ms
+ ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > stops as soon as the known failures block every order 4ms
+ ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > never asks for the same check twice and asks nothing when everything is known 3ms
+ ✓ |unit| packages/core/test/unit/search.test.ts > safe-order search > agrees with two other methods on 400 random releases, and its proof is complete 539ms
+ ✓ |integration| packages/core/test/integration/engine.test.ts > complete rehearsals > confirms a safe release and marks no rollback limit 23222ms
+ ✓ |integration| packages/core/test/integration/engine.test.ts > complete rehearsals > finds a better order for a dropped column, and the step after which rollback is unsafe 26635ms
+ ✓ |integration| packages/core/test/integration/fix.test.ts > suggested fixes > fixes a rename in the database and the API, verifies it, and leaves the original alone 69957ms
+ ✓ |integration| packages/core/test/integration/fix.test.ts > suggested fixes > gives advice, and no "verified" label, when it cannot write a fix 35792ms
 
 Stopping: closing the browser, apps and databases...
- ✓ |integration| packages/core/test/integration/cleanup.test.ts > nothing is left behind > after Ctrl+C 2040ms
+ ✓ |integration| packages/core/test/integration/cleanup.test.ts > nothing is left behind > after Ctrl+C 4778ms
+ ✓ |integration| packages/core/test/integration/engine.test.ts > complete rehearsals > proves that no order exists when the backends write different columns 65159ms
 
 Stopping: closing the browser, apps and databases...
- ✓ |integration| packages/core/test/integration/cleanup.test.ts > nothing is left behind > after a normal kill 2046ms
- ✓ |integration| packages/core/test/integration/cleanup.test.ts > nothing is left behind > after kill -9 2111ms
- ✓ |integration| packages/core/test/integration/session.test.ts > cross-version data > finds data that one backend writes and the other cannot read, in both directions 10463ms
+ ✓ |integration| packages/core/test/integration/cleanup.test.ts > nothing is left behind > after a normal kill 4774ms
+ ✓ |integration| packages/core/test/integration/cleanup.test.ts > nothing is left behind > after kill -9 3424ms
 Unexpected error: Error: bug in the tool
     at Timeout._onTimeout (./packages/core/test/fixtures/hold.ts:15:51)
     at listOnTimeout (node:internal/timers:685:17)
     at process.processTimers (node:internal/timers:618:7)
- ✓ |integration| packages/core/test/integration/cleanup.test.ts > nothing is left behind > after an unexpected error in the tool 3389ms
- ✓ |e2e| packages/cli/test/e2e/cli.test.ts > command line > explains itself, and answers 2 to wrong use and wrong configs 1853ms
- ✓ |e2e| packages/cli/test/e2e/cli.test.ts > command line > answers 2 when an app or a migration does not work at all 1773ms
- ✓ |e2e| packages/cli/test/e2e/cli.test.ts > command line > answers 0 and writes JSON for a safe release 5998ms
- ✓ |e2e| packages/cli/test/e2e/cli.test.ts > command line > phone to mobile: shows the failure, the evidence, a verified fix and a safe order, and replays 39997ms
- ✓ |e2e| packages/cli/test/e2e/dashboard.test.ts > dashboard > runs a rehearsal by keyboard, shows live progress, then the result 17729ms
- ✓ |e2e| packages/cli/test/e2e/dashboard.test.ts > dashboard > shows the evidence of a failure and replays it 2607ms
- ✓ |e2e| packages/cli/test/e2e/dashboard.test.ts > dashboard > compares before and after for the suggested fix 101ms
- ✓ |e2e| packages/cli/test/e2e/dashboard.test.ts > dashboard > refuses requests from other websites and unknown projects 28ms
+ ✓ |integration| packages/core/test/integration/cleanup.test.ts > nothing is left behind > after an unexpected error in the tool 6981ms
+ ✓ |integration| packages/core/test/integration/session.test.ts > running combinations > passes on a healthy release and leaves only the templates and frontends running 6609ms
+ ✓ |integration| packages/core/test/integration/session.test.ts > running combinations > collects complete evidence and a cause for a renamed column 8582ms
+ ✓ |integration| packages/core/test/integration/engine.test.ts > complete rehearsals > smart and exhaustive mode agree, and smart mode tests fewer combinations 27309ms
+ ✓ |integration| packages/core/test/integration/engine.test.ts > complete rehearsals > baseline mode tests only fully old and fully new 2579ms
+ ✓ |integration| packages/core/test/integration/session.test.ts > running combinations > catches silent data loss even though every answer was successful 3432ms
+ ✓ |integration| packages/core/test/integration/session.test.ts > running combinations > follows a page that sends the user on right after loading 1860ms
+ ✓ |integration| packages/core/test/integration/session.test.ts > running combinations > reports a backend that does not start, with the reason from its log 1313ms
+ ✓ |integration| packages/core/test/integration/session.test.ts > running combinations > labels a failure that does not repeat as flaky, not broken 3369ms
+ ✓ |integration| packages/core/test/integration/session.test.ts > stale tab > finds a failure that only a page opened before the release can have 4872ms
+ ✓ |integration| packages/core/test/integration/session.test.ts > cross-version data > finds data that one backend writes and the other cannot read, in both directions 30325ms
+ ✓ |e2e| packages/cli/test/e2e/cli.test.ts > command line > explains itself, and answers 2 to wrong use and wrong configs 3251ms
+ ✓ |e2e| packages/cli/test/e2e/cli.test.ts > command line > answers 2 when an app or a migration does not work at all 5362ms
+ ✓ |e2e| packages/cli/test/e2e/cli.test.ts > command line > answers 0 and writes JSON for a safe release 35599ms
+ ✓ |e2e| packages/cli/test/e2e/cli.test.ts > command line > phone to mobile: shows the failure, the evidence, a verified fix and a safe order, and replays 89886ms
+ ✓ |e2e| packages/cli/test/e2e/dashboard.test.ts > dashboard > runs a rehearsal by keyboard, shows live progress, then the result 39726ms
+ ✓ |e2e| packages/cli/test/e2e/dashboard.test.ts > dashboard > shows the evidence of a failure and replays it 3217ms
+ ✓ |e2e| packages/cli/test/e2e/dashboard.test.ts > dashboard > compares before and after for the suggested fix 94ms
+ ✓ |e2e| packages/cli/test/e2e/dashboard.test.ts > dashboard > refuses requests from other websites and unknown projects 31ms
 
  Test Files  13 passed (13)
-      Tests  67 passed (67)
-   Start at  03:06:26
-   Duration  146.55s (tests 99%, import 1%)
+      Tests  70 passed (70)
+   Start at  09:08:44
+   Duration  369.31s (tests 100%)
 

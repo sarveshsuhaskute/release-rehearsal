@@ -16,7 +16,8 @@
 | Item | Result |
 |---|---|
 | `npm install`, `npm run setup`, `npm run demo` in a fresh clone | works (the test browser was already on the computer) |
-| All tests | 67 of 67 pass |
+| All tests | 70 of 70 pass |
+| Real release (Umami 2.17 to 2.18) | rehearsed, see `real-world/umami/RESULT.md` |
 | Benchmark on all 18 releases | done, results in `benchmark/results` |
 | phone-to-mobile: failure, evidence, verified fix, safe order | shown in the terminal and in the dashboard |
 | Dashboard checked with screenshots | done, pictures in `docs/images` |

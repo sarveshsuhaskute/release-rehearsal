@@ -65,6 +65,8 @@ All numbers come from one benchmark run on 24 December 2026 (Indian time) on a M
 
 > **I planted these bugs myself, in an app that I wrote myself. The results may not carry over to real projects.**
 
+The tool was changed slightly after this run, for the real release in section 4.7. All 18 releases were then rehearsed again in smart mode. Verdicts, tested combinations, safe orders and causes were identical in all 18. The times below are from the original run.
+
 ### 4.1 Bugs caught and false alarms
 
 ![Bugs caught and false alarms](../benchmark/results/detection.svg)

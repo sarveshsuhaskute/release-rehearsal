@@ -38,7 +38,7 @@ A page that was *already open* kept working once migrations 08 and 09 had run: s
 
 ## Compared with what users reported
 
-Umami's public issues were read *after* the prediction was committed.
+The reports about this release were read *after* the prediction was committed. While choosing a release, one web search had been made about an older migration (05).
 
 | Report | What happened | Would the tool find it? |
 |---|---|---|
