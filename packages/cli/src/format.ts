@@ -1,5 +1,6 @@
 /** Plain-text reports for the terminal. */
 import type { FixSuggestion, MigrationReport, OrderReport, ReplayResult, RunReport, Verdict } from '@rehearsal/core';
+import { stripVTControlCharacters } from 'node:util';
 import { comboKey } from '@rehearsal/core';
 
 const useColour = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
@@ -17,7 +18,7 @@ function grid(r: RunReport): string {
   const verdicts = new Map(r.checks.filter((c) => c.check.type === 'combination').map((c) => [c.key, c.verdict]));
   const cell = (key: string) => {
     const mark = MARK[verdicts.get(`combo:${key}`) ?? 'untested'];
-    return mark + ' '.repeat(Math.max(1, 15 - mark.replace(/\x1b\[\d+m/g, '').length));
+    return mark + ' '.repeat(Math.max(1, 15 - stripVTControlCharacters(mark).length));
   };
   const lines = [`  ${'frontend + backend'.padEnd(20)}${Array.from({ length: r.migrations.length + 1 }, (_, d) => `stage ${d}`.padEnd(15)).join('')}`];
   for (const frontend of ['old', 'new'] as const) {
@@ -50,7 +51,7 @@ export function formatMigrations(m: MigrationReport): string {
   const out: string[] = [];
   for (const c of m.checks) {
     const locks = c.locks.map((l) => `${l.table} (blocks ${l.blocks})`).join(', ') || 'no table that is in use';
-    const mark = c.findings.some((f) => f.kind === 'deadlock') ? red('✘ DEADLOCK') : c.findings.length ? yellow('! slow on large tables') : c.notes.length ? dim('· not checked') : green('✔ quick');
+    const mark = c.findings.some((f) => f.kind === 'deadlock') ? red('✘ DEADLOCK') : c.findings.length ? yellow('! long lock on large tables') : c.notes.length ? dim('· not checked') : green('✔ no long lock');
     out.push(`  ${bold(c.migration)}  ${mark}`);
     if (!c.notes.length) out.push(`    Locks: ${locks}`);
     for (const f of c.findings) out.push(`    ${f.kind === 'deadlock' ? red('✘') : yellow('!')} ${f.title}`, `      ${f.detail}`, ...(f.query ? [`      Query: ${f.query}`] : []), `      Advice: ${f.advice}`);

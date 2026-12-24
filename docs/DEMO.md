@@ -35,7 +35,9 @@ The run takes about half a minute on a quiet computer. While it runs, explain th
 3. Open the changed files: the migration that adds the new column with a trigger, and the small adapter that accepts both names. "The original project was not changed. The label *Verified* only appears because the copy was rehearsed again."
 4. Point at the **rollback limit**: after the old column is dropped, there is no way back.
 
-## 4:30 The benchmark (30 seconds)
+## 4:30 A real release and the benchmark (30 seconds)
+
+If there is time, run `npx rehearse migrations real-world/umami/rehearsal.yaml` beforehand and show the deadlock that real users of Umami had.
 
 Show `benchmark/results/detection.svg` and `combinations.svg`. Say the numbers, and say this too: "I planted these bugs myself, so real projects may give different results."
 

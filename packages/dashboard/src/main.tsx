@@ -38,7 +38,7 @@ function App() {
   const project = projects?.find((p) => p.slug === slugInUrl) ?? projects?.[0];
   const slug = project?.slug;
   const shown = useRef(slug);
-  shown.current = slug;
+  useEffect(() => { shown.current = slug; }, [slug]);
 
   const refresh = useCallback(async () => {
     try {
@@ -68,7 +68,7 @@ function App() {
 
   useEffect(() => {
     const source = new EventSource('/api/events');
-    source.onmessage = (m) => {
+    source.addEventListener('message', (m: MessageEvent<string>) => {
       const e = JSON.parse(m.data) as UiEvent;
       if (e.type === 'state') {
         setBusy(e.running !== null);
@@ -88,7 +88,7 @@ function App() {
         if (e.error && e.slug === shown.current) setError(e.error);
         void refresh();
       }
-    };
+    });
     return () => source.close();
   }, [refresh]);
 

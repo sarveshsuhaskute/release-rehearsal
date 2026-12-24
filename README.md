@@ -10,7 +10,8 @@ Give the tool an old and a new version of a web app. It
 2. shows which ones break, with evidence,
 3. finds a safe release order, or proves that none exists among the allowed steps,
 4. suggests a fix where it can, then tests that fix,
-5. shows where rolling back stops being safe.
+5. shows where rolling back stops being safe,
+6. warns when a migration would lock a table for long or block the running app, and proves it.
 
 The tool uses no AI. The same input gives the same result.
 
@@ -41,11 +42,12 @@ npm run demo
 | `npx rehearse run <config>` | test the release order in the config and look for a safe one |
 | `npx rehearse run <config> --exhaustive` | test every combination and confirm that both modes agree |
 | `npx rehearse run <config> --baseline` | test only fully old and fully new |
+| `npx rehearse migrations <config>` | only check what the migrations lock (quick) |
 | `npx rehearse replay <failure-id>` | repeat one failure (`--headed` shows the browser) |
 | `npx rehearse benchmark` | run and score the 18 benchmark releases (`--score-only`, `--only case-03`) |
 | `npx rehearse ui [config...]` | open the dashboard on http://localhost:4300 |
 
-Useful options: `--json`, `--output file.json`, `--no-fix`, `--work-dir folder`.
+Useful options: `--strict` (also answer 1 when a deadlock was proven), `--json`, `--output file.json`, `--no-fix`, `--work-dir folder`.
 
 **Exit codes of `run`:** 0 = the release order written in the config is safe, 1 = unsafe, 2 = tool or config error.
 
@@ -90,7 +92,10 @@ options:                         # all optional
   settle_ms: 1000                # give up earlier when the page is quiet for this long
   start_timeout_ms: 20000
   workers: 4                     # scenario runs at the same time
+  migration_rows: 5000           # rows per table for the migration check, 0 = off
 ```
+
+Tip: use the schema of your real database (`pg_dump --schema-only`), not only the one in your repository. Views and indexes that were added by hand can make a migration fail.
 
 A scenario is written once and must work on both versions:
 
@@ -133,7 +138,7 @@ npx rehearse run real-world/umami/rehearsal.yaml
 npm test
 ```
 
-This checks types and runs unit, integration and end-to-end tests. `npm run test:unit` runs only the fast ones, and `npm run test:coverage` also measures code coverage.
+This checks types, runs the linter, and runs unit, integration and end-to-end tests. `npm run test:unit` runs only the fast ones, and `npm run test:coverage` also measures code coverage.
 
 On GitHub, [.github/workflows/ci.yml](.github/workflows/ci.yml) is set up to run the same tests on Linux and macOS for every push to `main` and every pull request.
 
@@ -149,7 +154,7 @@ On GitHub, [.github/workflows/ci.yml](.github/workflows/ci.yml) is set up to run
 | `real-world` | the rehearsal of a real open-source release |
 | `docs` | all project documents |
 
-Documents: [requirements](docs/SRS.md), [design](docs/DESIGN.md), [test plan and results](docs/TEST_PLAN.md), [traceability](docs/TRACEABILITY.md), [process and risks](docs/PROCESS_AND_RISKS.md), [report](docs/REPORT.md), [viva questions](docs/VIVA.md), [demo script](docs/DEMO.md), [decisions](DECISIONS.md).
+Documents: [requirements](docs/SRS.md), [design](docs/DESIGN.md), [test plan and results](docs/TEST_PLAN.md), [traceability](docs/TRACEABILITY.md), [process and risks](docs/PROCESS_AND_RISKS.md), [report](docs/REPORT.md), [viva questions](docs/VIVA.md), [demo script](docs/DEMO.md), [user test](docs/USER_TEST.md), [change request 1](docs/CHANGE_REQUEST_1.md), [decisions](DECISIONS.md), [changelog](CHANGELOG.md).
 
 ## Known limits
 

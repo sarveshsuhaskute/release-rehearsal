@@ -44,10 +44,25 @@ The reports about this release were read *after* the prediction was committed. W
 |---|---|---|
 | [#3533](https://github.com/umami-software/umami/issues/3533) | After an upgrade from 2.17.0, a new server ran on a database without the changes of 08 and 09: "column website_event.hostname does not exist", events got status 500 | **Yes, this kind.** It is a new backend on an old database stage. (The reporter had installed 2.19.0, not 2.18.0.) |
 | [#3399](https://github.com/umami-software/umami/issues/3399) | Migration 09 failed because a database view, made earlier by an import script, used the dropped column | **No.** The view was not in the rehearsed database |
-| [#3462](https://github.com/umami-software/umami/issues/3462) | Migration 09 failed with a deadlock | **No.** The tool does not send traffic *while* a migration runs |
-| [#3428](https://github.com/umami-software/umami/issues/3428), [#3408](https://github.com/umami-software/umami/issues/3408) | Migration 09 took very long on large tables and was stopped | **No.** The tool uses little data and does not measure migration time |
+| [#3462](https://github.com/umami-software/umami/issues/3462) | Migration 09 failed with a deadlock | **No.** Version 1.0.0 did not look at the moment *while* a migration runs |
+| [#3428](https://github.com/umami-software/umami/issues/3428), [#3408](https://github.com/umami-software/umami/issues/3408) | Migration 09 took very long on large tables and was stopped | **No.** Version 1.0.0 did not look at table size |
 
-So the tool found real problems, but **most of the trouble that users reported was of a kind that it does not test**: how a migration behaves on a real, large and busy database.
+So version 1.0.0 found real problems, but **most of the trouble that users reported was of a kind that it did not test**: how a migration behaves on a real, large and busy database.
+
+## Follow-up: the migration check
+
+These misses led to [change request 1](../../docs/CHANGE_REQUEST_1.md). Its expected result was committed before the code was written. Version 1.1.0 of the tool was then run on the same release (`rehearse migrations real-world/umami/rehearsal.yaml`, 12 seconds):
+
+| Report | Version 1.0.0 | Version 1.1.0 |
+|---|---|---|
+| #3462 deadlock | missed | **found**: migration 09 holds `website_event` and wants `session`, while the visitor page of the old version holds `session` and wants `website_event`. The deadlock was made to happen on a test database |
+| #3428, #3408 very slow on large tables | missed | **found**: `website_event` is locked for reads and writes while the migration goes through all its rows. The tool warns that this grows with the table; it does not predict minutes |
+| #3399 leftover view | missed | **still missed** with the normal schema. When a view on `subdivision2` is added to the schema, the tool stops with the message that the user saw. I wrote this view myself after the error message, because the original definition was not in the reports. The lesson: rehearse with a copy of the real schema (`pg_dump --schema-only`) |
+| #3533 new server, old database | found | found |
+
+Migrations 08 and 10 have no finding, as expected.
+
+The change was made *because* of these reports, so finding them now shows that it works. It does not show how well it does on other releases.
 
 ## Effort
 

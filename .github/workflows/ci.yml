@@ -28,4 +28,5 @@ jobs:
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run setup
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm run test:coverage

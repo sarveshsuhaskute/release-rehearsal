@@ -24,6 +24,7 @@ This makes the search easy to test with invented graphs, and keeps the number of
 | Database | `postgres.ts` | private PostgreSQL server and template databases |
 | Cause | `cause.ts`, `diff.ts` | evidence to one plain sentence |
 | Fix | `fix.ts` | writes fixes into a copy, or gives advice |
+| Migration check | `migration-check.ts` | locks, touched rows and deadlocks of each migration |
 | Store, replay | `store.ts`, `replay.ts` | save reports, repeat one failure |
 | Command line | `packages/cli` | commands, text report, dashboard server |
 | Dashboard | `packages/dashboard` | React pages |
@@ -172,7 +173,8 @@ flowchart TD
   g --> h2[Safe order, or proof that none exists]
   h --> r[Rollback check after each step]
   h2 --> r
-  r --> s[Stop everything, delete databases]
+  r --> mc[Check locks and deadlocks of each migration]
+  mc --> s[Stop everything, delete databases]
   s --> t{Unsafe, and a rename was found?}
   t -->|yes| k[Write a fix into a copy and rehearse the copy]
   t -->|no| m
@@ -273,5 +275,30 @@ Rules look at the evidence in a fixed order: start-up log, database error, statu
 ### 9.6 Fixes
 A column rename is read from the migration file. A renamed API field is found by comparing the recorded traffic of fully old and fully new: same place, same value, different name. If more than one name fits, the tool does not guess.
 
-### 9.7 Security
+### 9.7 The migration check
+The combination checks look at the time *before and after* a migration. This check looks at the time *during* it.
+
+1. **Queries.** While fully old and fully new are tested, the database server logs every query of the app. These are real queries with real values.
+2. **Size.** The rows of the test data are copied until each table has 5000 rows (`migration_rows`). Unique values are varied. Empty tables stay empty, and the report says so.
+3. **Locks and rows.** The migration runs statement by statement in one transaction. After each statement, PostgreSQL itself is asked which locks are held (`pg_locks`) and which rows were touched (`pg_stat_xact_user_tables`, the file of the table, its indexes). A lock lasts until the end of the transaction. A finding is: *a table is locked, and from then on a statement goes through all rows of a large table.*
+4. **Deadlock.** It needs two tables, A and B: the migration holds A and wants B, while a query holds B and wants A. For every statement that locks a further table, the tool stops the migration just before it, starts a query of the app that uses both tables, waits until this query is blocked, and then continues the migration. If PostgreSQL reports error 40P01, the deadlock is proven.
+
+```mermaid
+sequenceDiagram
+  participant M as Migration
+  participant DB as PostgreSQL
+  participant Q as Query of the old backend
+  M->>DB: change table A (now locked)
+  Q->>DB: read B and A
+  Note over DB: the query holds B and waits for A
+  M->>DB: change table B
+  Note over DB: the migration holds A and waits for B
+  DB-->>M: or to the query: deadlock detected (40P01)
+```
+
+Nothing depends on lucky timing: the tool waits until the query is really blocked. The check takes only queries of backends that run at that moment of the planned order. Its limits: it assumes one transaction per migration, and it uses single queries, not longer transactions of the app.
+
+The result does not change the verdict "safe" or "unsafe", which is about mixed states.
+
+### 9.8 Security
 The dashboard listens on 127.0.0.1, checks the Host header and requires a special header for actions, so another website cannot start a run. The apps under test run with the rights of the user. That is why the tool prints a warning and only runs folders named in the config.

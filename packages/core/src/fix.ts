@@ -301,7 +301,7 @@ export async function buildCodeFix(config: Config, targetDir: string, routes: Ro
 
   const parts = [
     ...renames.map((r) => `column ${r.table}.${r.old} → ${r.new}`),
-    ...[...new Set(routes.flatMap((r) => [...r.request, ...r.response].map((x) => `API field ${x.old} → ${x.new}`)))],
+    ...new Set(routes.flatMap((r) => [...r.request, ...r.response].map((x) => `API field ${x.old} → ${x.new}`))),
   ];
   return {
     configPath,

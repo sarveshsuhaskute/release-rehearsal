@@ -65,7 +65,7 @@ All numbers come from one benchmark run on 24 December 2026 (Indian time) on a M
 
 > **I planted these bugs myself, in an app that I wrote myself. The results may not carry over to real projects.**
 
-The tool was changed slightly after this run, for the real release in section 4.7. All 18 releases were then rehearsed again in smart mode. Verdicts, tested combinations, safe orders and causes were identical in all 18. The times below are from the original run.
+The tool was changed after this run (sections 4.7 and 4.8). All 18 releases were therefore rehearsed again in smart mode with version 1.1.0. Verdicts, tested combinations, safe orders and the status of the fixes were identical in all 18. In case-08, the sentence about the cause named a different one of two parallel answers. Both were correct, but the choice depended on which came first; it is now always the same. The times below are from the original run.
 
 ### 4.1 Bugs caught and false alarms
 
@@ -151,6 +151,36 @@ To see whether the tool also works on code that I did not write, one real releas
 
 This release was chosen because it looked risky. It shows that the tool can find and explain real problems. It does not show how often such problems occur, or how many are missed.
 
+### 4.8 Learning from the misses: the migration check
+
+The comparison with user reports showed a gap: version 1.0.0 did not look at the moment *in which* a migration runs. This was handled as a change request, with the expected result committed before the code ([CHANGE_REQUEST_1.md](CHANGE_REQUEST_1.md)).
+
+Version 1.1.0 runs each migration statement by statement on tables with 5000 rows and asks PostgreSQL which locks it holds and which rows it touched. For deadlocks it stops the migration at the critical statement and lets a query that the app really sent run into the lock. The result does not depend on timing.
+
+| Kind of problem reported by Umami users | Version 1.0.0 | Version 1.1.0 |
+|---|---|---|
+| New server on an old database | found | found |
+| Deadlock between migration and running app | missed | found, and made to happen |
+| Very slow migration under a lock | missed | found as a risk that grows with the table; no prediction of the time |
+| View that only exists on the user's database | missed | missed, unless the real schema is used |
+
+This is a repair of known misses, tested on the release that revealed them. It does not show how well the check works on other releases.
+
+On the 18 benchmark releases, the check gave these findings:
+
+![The migration check for case-18 in the dashboard](images/migrations.png)
+
+| Finding | Releases |
+|---|---|
+| No finding | 02, 03, 11, 13, 14, 17 |
+| Lock while all rows are read or changed | 01, 05, 07, 08, 10, 12, 16, 18 |
+| Proven deadlock | none |
+| No migrations | 04, 06, 09, 15 |
+
+In 01, 05, 16, the first migration of 07 and the first migration of 10, the cause is an ordinary `CREATE INDEX`, which stops writing to the table while it runs.
+
+The label "safe" of the benchmark is about mixed states, so a warning here is not a false alarm there. Whether each warning matters depends on the size of the table.
+
 ## 5. Discussion
 
 **Question 1.** Mixed states can be run automatically. An average release took 13 seconds in smart mode, which is acceptable for a check on every pull request of a small app.
@@ -171,6 +201,7 @@ The first search algorithm (A\*) tested every combination of case-01. It was rep
 - One small app with 18 releases and one real release that was chosen by hand, three scenarios each, tiny data. A result of 12 of 12 on such a set does not mean that the tool finds every bug.
 - Six safe releases are too few to state a false-alarm rate.
 - Each release was timed once, on a computer that was also doing other work.
+- Nobody except the author has used the tool. A user test is prepared but not carried out.
 
 **Of the tool**
 - It only finds what a scenario touches. Weak scenarios give a false feeling of safety.
@@ -178,14 +209,16 @@ The first search algorithm (A\*) tested every combination of case-01. It was rep
 - Old tabs are always opened at the very start of the release. Tabs opened in the middle, and new tabs that become stale when the database moves on, are not tested.
 - Old and new pages with the *same* single backend are tested one by one. Data written by the old page and read by the new page is tested only while two backends are live.
 - Data that the old version writes *before* a migration, and the migration then changes, is covered only by the seed data.
-- Load, locks and the running time of migrations on large tables are not measured. The same is true for database objects that are missing in the rehearsed database, such as views made by hand. The reports about the Umami release show that these are common causes of failed upgrades.
+- The migration check assumes one transaction per migration, uses single queries of the app and not longer transactions, and cannot enlarge empty tables. It warns about long locks but does not predict how long they take. An UPDATE of all rows in a step of its own gives no warning, although it holds locks on the changed rows until it ends.
+- Database objects that are missing in the rehearsed schema, such as views made by hand, are not noticed.
 - The fix for a renamed column does not recreate indexes and constraints; it lists them.
 - The adapter needs the line `app.use(express.json())` in the start file of the backend.
 - The apps run with the rights of the user. The tool is not a sandbox.
 
 ## 7. Future work
 - Rehearse many real releases, chosen by a fixed rule instead of by hand.
-- Run each migration on a large copy of the data while the old version is in use, to find locks and long running times.
+- Predict the running time of a migration from two or three table sizes.
+- Include longer transactions of the app in the deadlock check.
 - Test data that was written before a migration, and tabs opened at every step.
 - Run several undecided checks in parallel in smart mode, to remove the cases where it is slower.
 - More automatic fixes: NOT NULL columns, removed endpoints.

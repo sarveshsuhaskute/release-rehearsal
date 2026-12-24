@@ -117,7 +117,7 @@ export function Migrations({ report }: { report: MigrationReport }) {
       <ul className="migrations">
         {report.checks.map((c) => {
           const deadlock = c.findings.some((f) => f.kind === 'deadlock');
-          const [status, icon] = deadlock ? ['Can end in a deadlock', 'broken'] as const : c.findings.length ? ['Slow on large tables', 'flaky'] as const : c.notes.length ? ['Not checked', 'untested'] as const : ['Quick', 'pass'] as const;
+          const [status, icon] = deadlock ? ['Can end in a deadlock', 'broken'] as const : c.findings.length ? ['Long lock on large tables', 'flaky'] as const : c.notes.length ? ['Not checked', 'untested'] as const : ['No long lock', 'pass'] as const;
           return (
             <li key={c.migration}>
               <div className="fix-head"><h3>{c.migration}</h3><span className={`badge ${icon}`}><Icon name={icon} />{status}</span></div>

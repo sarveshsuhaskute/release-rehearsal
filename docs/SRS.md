@@ -71,6 +71,11 @@ macOS or Linux, Node.js 22.18 or newer. No Docker, no paid service. PostgreSQL 1
 | FR-21 | Dashboard: grid of combinations, timeline with rollback limit, failure page with Replay button, before-and-after view, live progress. |
 | FR-22 | Show the assumptions in every report. |
 | FR-23 | Benchmark: run 18 releases, score them against answers that the tool cannot read, and save CSV files and charts. |
+| FR-24 | For each migration, report which tables it locks, against what (reads, writes), and whether it touches every row while it holds the lock. |
+| FR-25 | Find out whether a migration and a query of the running app can block each other, and prove it by making the deadlock happen on a test database. |
+| FR-26 | Report the migration check without changing the meaning of "safe". `run --strict` turns a proven deadlock into exit code 1. `migrations` runs only this check. |
+
+FR-24 to FR-26 were added by [change request 1](CHANGE_REQUEST_1.md).
 
 ## 4. Non-functional requirements
 
@@ -85,6 +90,7 @@ macOS or Linux, Node.js 22.18 or newer. No Docker, no paid service. PostgreSQL 1
 | NFR-7 | Robust on a busy computer: long time limits, but quick failure when the page has settled. |
 | NFR-8 | Maintainable: strict TypeScript, separate modules, automated tests, pinned versions. |
 | NFR-9 | Honest: no invented numbers, no guessed causes, no "verified" label without a passed rehearsal. |
+| NFR-10 | Findings of the migration check do not depend on time or luck. They are based on locks, touched rows and a fixed order of statements. |
 
 ## 5. Out of scope
 Several backend services, databases other than PostgreSQL, automatic deployment, login flows with external providers, load testing, and undoing migrations.

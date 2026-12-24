@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findCause, type CauseInput } from '../../src/cause.ts';
+import { findCause, worstExchange, type CauseInput } from '../../src/cause.ts';
 import type { Exchange } from '../../src/types.ts';
 
 const exchange = (x: Partial<Exchange> = {}): Exchange => ({
@@ -41,6 +41,18 @@ describe('one-line causes', () => {
     const same = { exchange: answer(2, 'CA'), exchanges: [answer(2, 'CA')], normal: [answer(1, 'CA')], wrongValue: wrong('a', 'b') };
     expect(findCause({ ...base, ...same }).known).toBe(false);
     expect(findCause({ ...base, ...same, exchanges: [answer(2, 'NY')] }).text).toContain('"region"');
+  });
+
+  it('gives the same cause whichever parallel request is answered first', () => {
+    const a = exchange({ id: 1, path: '/api/a', responseBody: '{"fee":"5.0"}' });
+    const b = exchange({ id: 2, path: '/api/b', responseBody: '{"fee":"5.0"}' });
+    const normal = [a, b].map((x) => ({ ...x, responseBody: '{"fee":5}' }));
+    const text = (list: Exchange[]) => findCause({ ...base, exchanges: list, normal, wrongValue: wrong('5', '5.0') }).text;
+    expect(text([a, b])).toBe(text([{ ...b, id: 1 }, { ...a, id: 2 }]));
+    const failed = [exchange({ id: 1, status: 404 }), exchange({ id: 2, status: 500, path: '/api/z' }), exchange({ id: 3, status: 500, path: '/api/c' })];
+    expect(worstExchange(failed)!.path).toBe('/api/c');
+    expect(worstExchange(failed.toReversed())!.path).toBe('/api/c');
+    expect(worstExchange([exchange()])).toBeNull();
   });
 
   it('says "cause unknown" instead of guessing', () => {

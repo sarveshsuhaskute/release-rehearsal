@@ -10,6 +10,8 @@ export default defineConfig({
       provider: 'v8',
       include: ['packages/core/src/**/*.ts', 'packages/cli/src/**/*.ts', 'benchmark/{chart,scoring}.ts'],
       reporter: ['text', 'json-summary'],
+      // The test run fails when coverage drops below these values.
+      thresholds: { statements: 88, branches: 74, functions: 86, lines: 90 },
     },
     projects: [
       { test: { name: 'unit', include: ['packages/*/test/unit/**/*.test.ts', 'benchmark/**/*.test.ts'], sequence: { groupOrder: 0 } } },

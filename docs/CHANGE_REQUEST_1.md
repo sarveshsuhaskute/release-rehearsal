@@ -4,7 +4,7 @@
 |---|---|
 | Date | 24 December 2026 |
 | Origin | Rehearsal of a real release, [RESULT.md](../real-world/umami/RESULT.md) |
-| Status | accepted |
+| Status | done in version 1.1.0 |
 
 ## 1. Why
 
@@ -43,3 +43,17 @@ The tool answers: "does every mixed state work?" It says nothing about the momen
 - **Umami, migrations 08 and 10:** nothing to report, apart from short locks. They only add empty columns.
 - **Umami, the extra view:** not found with the normal schema, because the view is not in it. If the view is added to the rehearsed schema, the migration fails and the tool says why. The advice is to rehearse with a copy of the real schema.
 - **Benchmark:** warnings for some releases that are labelled "safe". The label is about mixed states, so this is no contradiction. For example, case-18 copies a column in the same step that adds it.
+
+## 5. Actual result
+
+Sections 1 to 4 were not changed after the code was written, except for the status.
+
+| Expected | Actual |
+|---|---|
+| Umami 09: deadlock with a query on `session` and `website_event` | yes, with the query of the visitor page |
+| Umami 09: all rows of `website_event` touched under a lock | yes; also `session` |
+| Umami 08 and 10: nothing | yes, no finding |
+| Umami with an extra view: the migration fails with the reason | yes, with a view that was rebuilt from the error message |
+| case-18: warning, although its mixed states are safe | yes |
+
+**Not expected:** the check also criticised the fix that the tool itself generates for renamed columns, because it copied all rows while the table was locked. The generated fix now copies them in a separate step.

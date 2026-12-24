@@ -25,6 +25,8 @@ The work was planned as eight increments that build on each other. The commits d
 
 **After the eight increments.** On the morning of the same day the process description was corrected, coverage was measured, and a real release was rehearsed. For the real release the order was: read the code, commit the expected result (`5e130c5`), run, compare. The runs led to three changes in the tool, listed in [RESULT.md](../real-world/umami/RESULT.md).
 
+**Change request 1.** The comparison with real user reports showed that the tool missed problems that happen *while* a migration runs. This was handled as a formal change: request with effects and alternatives ([CHANGE_REQUEST_1.md](CHANGE_REQUEST_1.md)), new requirements FR-24 to FR-26, design, code, tests, and a new run on the same release. The expected result was committed (`f93155d`) before the code (`0f44f84`).
+
 ## 2. Risk plan
 
 Chance and effect: 1 = low, 3 = high. Score = chance × effect.
@@ -40,4 +42,5 @@ Chance and effect: 1 = low, 3 = high. Score = chance × effect.
 | R7 | Benchmark is too kind to the tool | 3 | 2 | 6 | Answers in a separate file, written before the first run; a bug counts only if the right check is named; limits stated openly | Partly reduced by rehearsing one real release with a prediction that was committed first. It was chosen by hand, so this stays the main weakness |
 | R8 | No PostgreSQL on the computer | 2 | 3 | 6 | Fall back to the embedded-postgres package | Used on the development computer |
 | R9 | Another website starts code through the dashboard | 1 | 3 | 3 | Local address only, Host check, special header | Covered by a test |
+| R11 | The tool is checked only by its author | 3 | 3 | 9 | A user test is prepared ([USER_TEST.md](USER_TEST.md)) | **Open.** No user has tried it yet |
 | R10 | Work is interrupted | 2 | 2 | 4 | `PROGRESS.md` and local commits | Not interrupted. Commits were less frequent than planned: seven for eight increments, some of them combined |

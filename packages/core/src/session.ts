@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium, type Browser, type Page } from 'playwright';
-import { findCause } from './cause.ts';
+import { findCause, worstExchange } from './cause.ts';
 import type { Config, Scenario, Step } from './config.ts';
 import { ToolError, messageOf } from './errors.ts';
 import type { ColumnInfo, ColumnRename } from './fix.ts';
@@ -363,9 +363,9 @@ export class Session {
         for (const [version, app] of backends) if (!logs.has(version) || app.log().length > logs.get(version)!.length) logs.set(version, app.log());
         const exchanges = gateway?.exchanges ?? [];
         const recent = exchanges.slice(phaseStart);
-        const exchange = recent.findLast((x) => x.status >= 400) ?? recent.findLast((x) => x.method !== 'GET') ?? recent.at(-1) ?? null;
+        const exchange = worstExchange(recent) ?? recent.findLast((x) => x.method !== 'GET') ?? recent.at(-1) ?? null;
         const serverLog = logs.get(current.backend) ?? '';
-        const databaseError = startupLog !== null || (exchange && exchange.status >= 500) ? this.#database.errors(database).at(-1) ?? null : null;
+        const databaseError = startupLog !== null || (exchange && exchange.status >= 500) ? this.#database.errors(database).toSorted((a, b) => a.message.localeCompare(b.message))[0] ?? null : null;
         const cause = findCause({
           page: current.frontend, backend: current.backend, stage: current.stage, migrations: config.migrations.map((m) => m.name),
           startupLog, databaseError, exchange, exchanges, normal: this.normal[current.frontend].get(scenario.id) ?? [],

@@ -118,6 +118,8 @@ button.cell:hover { filter: brightness(.92); }
 .badge { display: inline-flex; align-items: center; padding: .15rem .7rem; border-radius: 6px; font-size: .95rem; font-weight: 600; background: var(--none-soft); color: var(--muted); }
 .badge.pass { background: var(--good-soft); color: var(--good); }
 .badge.broken { background: var(--bad-soft); color: var(--bad); }
+.badge.flaky { background: var(--warn-soft); color: var(--warn); }
+section > .migrations { margin-top: .75rem; }
 .failures li + li { border-top: 1px solid var(--line); }
 .failures a { display: flex; gap: .5rem; padding: .75rem .25rem; color: inherit; text-decoration: none; }
 .failures a:hover strong { text-decoration: underline; }

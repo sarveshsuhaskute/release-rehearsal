@@ -61,3 +61,12 @@ Each entry: what was decided, and why.
 37. **Elements can be named by a CSS selector.** Real apps seldom have the test ids of the demo app. Test ids stay the recommended way.
 38. **After opening a page, the tool waits until the browser is idle.** Umami's pages are drawn by the server and look ready before their script runs, so early clicks were lost. The first version of this wait failed on pages that redirect; the evidence of a rehearsal showed it, it was fixed, and all reported Umami runs were made afterwards.
 39. **Ids, times and tokens are ignored when answers are compared.** They differ in every run of a real app and would be named as the cause by mistake.
+
+## Migration check (version 1.1.0)
+
+40. **PostgreSQL is asked for the locks; the SQL text is not analysed for them.** The database knows them exactly, for every statement.
+41. **Deadlocks are made to happen, not guessed.** The tool stops the migration at the critical statement and lets a real query of the app run into it. The result is the same every time.
+42. **Findings never depend on measured seconds.** Times differ between computers. "Goes through all rows while the table is locked" is true everywhere.
+43. **The check does not change "safe" or "unsafe".** Those words are about mixed states, and the benchmark uses them in this sense. `--strict` lets a team decide otherwise.
+44. **One transaction per migration is assumed,** because Prisma and many other tools work this way.
+45. **Rules of the linter that only concern style are switched off** (for example where a small helper function is placed). All rules about possible mistakes are on, and one finding stops the tests.

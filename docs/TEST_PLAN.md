@@ -8,7 +8,8 @@ Show that the tool gives correct answers, explains them honestly, and leaves not
 | Level | What | Where | Speed |
 |---|---|---|---|
 | Type check | strict TypeScript for all code, including tests and benchmark | `tsc -p .` | seconds |
-| Unit | config, state model, search, causes, fixes, scoring | `packages/core/test/unit`, `benchmark/scoring.test.ts` | seconds |
+| Linter | common mistakes in all code | `oxlint` | seconds |
+| Unit | config, state model, search, causes, fixes, scoring, text reports, wrong use | `packages/*/test/unit`, `benchmark/scoring.test.ts` | seconds |
 | Integration | real PostgreSQL, browser and small test apps | `packages/core/test/integration` | minutes |
 | End to end | the command line and the dashboard with the clinic releases | `packages/cli/test/e2e` | minutes |
 | Benchmark | 18 releases with known answers | `benchmark` | up to half an hour |
@@ -41,35 +42,40 @@ Run everything except the benchmark with `npm test`.
 | T-20 | Dashboard: request from another website, path tricks | refused |
 | T-21 | Benchmark: only the scorer reads the answers; scoring rules | as described |
 | T-22 | A page that sends the user on right after loading; elements named by CSS selector; ids and times that differ in every run | followed; found; not named as a cause |
+| T-23 | Migrations: a quick change; all rows changed under a lock; the same in two steps; a rewritten table; an index | findings only where they belong |
+| T-24 | Two tables locked in opposite order by a migration and a query of the app | deadlock proven, three times out of three |
+| T-25 | Same order, only one table, or a backend that is not running yet | no deadlock reported |
+| T-26 | Text reports and wrong use of every command, called directly | right words, exit code 2 |
 
 ## 4. Results
 
-Run with `npm test` on 24 December 2026 on an Apple M3 Pro with Node 24. The full output is in [test-results.txt](test-results.txt).
+Version 1.1.0, run with `npm run test:coverage` on 24 December 2026 on an Apple M3 Pro with Node 24. The full output is in [test-results.txt](test-results.txt).
 
 | Level | Test files | Tests | Passed | Failed | Skipped |
 |---|---|---|---|---|---|
-| Unit | 7 | 43 | 43 | 0 | 0 |
-| Integration | 4 | 19 | 19 | 0 | 0 |
-| End to end | 2 | 8 | 8 | 0 | 0 |
-| **All** | **13** | **70** | **70** | **0** | **0** |
+| Unit | 10 | 65 | 65 | 0 | 0 |
+| Integration | 5 | 25 | 25 | 0 | 0 |
+| End to end | 2 | 9 | 9 | 0 | 0 |
+| **All** | **17** | **99** | **99** | **0** | **0** |
 
-Time: 369 seconds on a busy computer; an earlier run on a quiet one took 147 seconds. The type check also passes without errors.
+Time: 157 seconds. The type check and the linter pass without errors.
 
 The benchmark results are in the [report](REPORT.md), section 4: 12 of 12 planted bugs caught, 0 of 6 false alarms.
 
 ### Code coverage
 
-Measured with `npm run test:coverage` on 24 December 2026, with the 67 tests that existed then. Three small tests were added afterwards.
-
 | Part | Statements | Branches | Functions | Lines |
 |---|---|---|---|---|
-| Engine (`packages/core/src`) | 93.7 % | 80.9 % | 92.9 % | 96.2 % |
-| Command line and dashboard server (`packages/cli/src`) | 33.1 % | 15.1 % | 39.1 % | 36.2 % |
+| Engine (`packages/core/src`) | 93.9 % | 82.5 % | 92.0 % | 96.7 % |
+| of this, the migration check | 96.7 % | 89.4 % | 94.1 % | 99.4 % |
+| Command line and dashboard server (`packages/cli/src`) | 79.1 % | 63.4 % | 78.7 % | 82.2 % |
 | Benchmark scoring and charts | 90.3 % | 87.5 % | 100 % | 88.7 % |
-| **All measured files** | **85.2 %** | **70.4 %** | **85.1 %** | **88.3 %** |
+| **All measured files** | **91.8 %** | **79.5 %** | **90.4 %** | **94.6 %** |
+
+The run fails when coverage drops below 88 % of statements, 74 % of branches, 86 % of functions or 90 % of lines.
 
 How to read this:
-- `main.ts` and `format.ts` of the command line show 0 %. The end-to-end tests do run them, but in a separate process, which this measurement does not see.
+- The end-to-end tests start the command line in a separate process, which this measurement does not see. So `main.ts` is tested more than its 49 % suggests.
 - The React pages, the watchdog process, `benchmark/run.ts` and `benchmark/score.ts` are not part of the measurement.
 - Coverage says which lines ran, not whether their results are right.
 
@@ -85,9 +91,11 @@ How to read this:
 | `npm test` did not start although each group worked alone | full run | separate order for each group |
 | Clicks were lost on pages that are drawn by the server; then a first fix failed on redirecting pages | rehearsal of a real release | wait until the page is idle, also after a redirect |
 | The dashboard crashed when an old build met a new report | end-to-end test | build before testing; reports carry a format number |
+| The named cause could differ between two runs when a page sends requests in parallel | second run of the benchmark releases | fixed order instead of "the last one" |
+| The fix that the tool generates locked the table while copying all rows | the new migration check | copy the rows in a separate step |
 
 ### A real release
-Umami 2.17.0 to 2.18.0 was rehearsed in smart and exhaustive mode. All 16 verdicts matched a prediction that was committed before the first run. See [RESULT.md](../real-world/umami/RESULT.md).
+Umami 2.17.0 to 2.18.0 was rehearsed in smart and exhaustive mode. All 16 verdicts matched a prediction that was committed before the first run. The migration check of version 1.1.0 was then run on the same release and matched its prediction as well. See [RESULT.md](../real-world/umami/RESULT.md).
 
 ### Checked by eye
 The dashboard was opened in a browser and checked with screenshots: overview, live progress, failure page, and before-and-after page.
@@ -96,4 +104,5 @@ The dashboard was opened in a browser and checked with screenshots: overview, li
 - Linux and Intel Macs (the code has no special parts for the Mac, but it was only run on an Apple M3 Pro).
 - A PostgreSQL that is installed on the computer (none was available; only the embedded one was used).
 - The two GitHub Actions files: the tests of this project (`.github/workflows/ci.yml`) and the example for other projects. Nothing was pushed, so they have never run.
+- Real users. A test is prepared in [USER_TEST.md](USER_TEST.md), but nobody has taken it yet.
 - Screen readers. Keyboard use and text labels are tested.

@@ -1,6 +1,6 @@
 {
   "name": "@rehearsal/cli",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "bin": {
@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "express": "5.3.0",
-    "@rehearsal/core": "1.0.0"
+    "@rehearsal/core": "1.1.0"
   },
   "exports": {
     "./ui-types": "./src/ui-types.ts"

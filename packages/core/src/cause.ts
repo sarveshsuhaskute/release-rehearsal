@@ -59,10 +59,22 @@ function serverMessage(x: Exchange): string {
 
 const route = (x: Exchange) => `${x.method} ${x.path.split('?')[0]}`;
 
-/** Finds the first answer that differs from what this page gets when the whole release is on its own version. */
+/**
+ * The most important failed request: the worst status, then the first in alphabetical order. A page often
+ * sends requests at the same time, so "the last one" would be a different one in every run.
+ */
+export function worstExchange(exchanges: Exchange[]): Exchange | null {
+  const failed = exchanges.filter((x) => x.status >= 400);
+  return failed.sort((a, b) => b.status - a.status || route(a).localeCompare(route(b)) || a.id - b.id)[0] ?? null;
+}
+
+/**
+ * Finds an answer that differs from what this page gets when the whole release is on its own version. With
+ * several, the first in alphabetical order is taken, because their order in time is different in every run.
+ */
 function changedAnswer(c: CauseInput): { exchange: Exchange; change: FieldChange } | null {
   const seen = new Map<string, number>();
-  for (const x of c.exchanges) {
+  for (const x of c.exchanges.toSorted((a, b) => route(a).localeCompare(route(b)) || a.id - b.id)) {
     if (x.status >= 400) continue;
     const nth = seen.get(route(x)) ?? 0;
     seen.set(route(x), nth + 1);

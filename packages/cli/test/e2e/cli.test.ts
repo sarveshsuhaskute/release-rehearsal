@@ -55,6 +55,13 @@ describe('command line', () => {
     expect(JSON.parse(readFileSync(path.join(work, 'safe.json'), 'utf8'))).toEqual(report);
   });
 
+  it('checks only the migrations, and answers 0 when nothing can block', async () => {
+    const r = await rehearse('migrations', demo('case-18'), '--json');
+    expect(r.code).toBe(0);
+    const { checks } = JSON.parse(r.out) as NonNullable<RunReport['migrationReport']>;
+    expect(checks.map((c) => c.findings.map((f) => f.kind))).toEqual([['long-lock'], []]);
+  });
+
   it('phone to mobile: shows the failure, the evidence, a verified fix and a safe order, and replays', async () => {
     const r = await rehearse('run', demo('phone-to-mobile'), '--output', 'phone.json');
     expect(r.code).toBe(1);

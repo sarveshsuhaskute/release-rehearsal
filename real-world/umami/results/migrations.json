@@ -1,0 +1,82 @@
+{
+  "rows": 5000,
+  "queries": 46,
+  "checks": [
+    {
+      "migration": "08_add_utm_clid.sql",
+      "ms": 1,
+      "locks": [
+        {
+          "table": "website_event",
+          "blocks": "reads and writes"
+        }
+      ],
+      "findings": [],
+      "notes": []
+    },
+    {
+      "migration": "09_update_hostname_region.sql",
+      "ms": 110,
+      "locks": [
+        {
+          "table": "website_event",
+          "blocks": "reads and writes"
+        },
+        {
+          "table": "session",
+          "blocks": "reads and writes"
+        }
+      ],
+      "findings": [
+        {
+          "kind": "deadlock",
+          "table": "session",
+          "title": "The migration and a running query of the old backend can block each other (deadlock)",
+          "detail": "The migration holds \"website_event\" and wants \"session\". The query holds \"session\" and wants \"website_event\". PostgreSQL then cancels one of them: either the migration fails, or a user gets an error. This was made to happen on a test database.",
+          "advice": "Change only one table per migration, so that it never holds one table while it waits for another. Set a lock_timeout and repeat the migration if it is hit.",
+          "query": "select id, website_id as \"websiteId\", hostname, browser, os, device, screen, language, country, subdivision1, city, min(min_time) as \"firstAt\", max(max_time) as…"
+        },
+        {
+          "kind": "long-lock",
+          "table": "website_event",
+          "title": "\"website_event\" is locked for reads and writes while the migration goes through all rows of \"session\" and \"website_event\", and builds an index over all rows of \"website_event\" and \"session\"",
+          "detail": "The bigger the table, the longer the app cannot use it at all. The lock starts with: ALTER TABLE \"website_event\" ADD COLUMN \"hostname\" VARCHAR(100);",
+          "advice": "Split the migration: first only the quick change of the table, then the work on the rows in small batches as a step of its own.",
+          "query": null
+        },
+        {
+          "kind": "long-lock",
+          "table": "session",
+          "title": "\"session\" is locked for reads and writes while the migration builds an index over all rows of \"website_event\" and \"session\"",
+          "detail": "The bigger the table, the longer the app cannot use it at all. The lock starts with: DROP INDEX IF EXISTS \"session_website_id_created_at_hostname_idx\";",
+          "advice": "Split the migration: first only the quick change of the table, then the work on the rows in small batches as a step of its own.",
+          "query": null
+        }
+      ],
+      "notes": []
+    },
+    {
+      "migration": "10_add_distinct_id.sql",
+      "ms": 3,
+      "locks": [
+        {
+          "table": "session",
+          "blocks": "reads and writes"
+        },
+        {
+          "table": "session_data",
+          "blocks": "reads and writes"
+        }
+      ],
+      "findings": [],
+      "notes": []
+    }
+  ],
+  "notes": [
+    "The table \"event_data\" is empty in the test data, so its size could not be simulated.",
+    "The table \"report\" is empty in the test data, so its size could not be simulated.",
+    "The table \"session_data\" is empty in the test data, so its size could not be simulated.",
+    "The table \"team\" is empty in the test data, so its size could not be simulated.",
+    "The table \"team_user\" is empty in the test data, so its size could not be simulated."
+  ]
+}
