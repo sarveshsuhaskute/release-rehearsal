@@ -36,7 +36,7 @@ The tool takes an old and a new version of a web app (frontend, backend, Postgre
 - **CI system**: runs the tool and reads its exit code.
 
 ### 2.2 Environment
-macOS or Linux, Node.js 22.18 or newer. No Docker, no paid service. PostgreSQL 13 or newer is used if installed; otherwise the tool uses its own copy.
+macOS or Linux, Node.js 22.18 or newer. No Docker, no paid service. PostgreSQL 13 or newer is used if installed (tested with 18); otherwise the tool uses its own copy.
 
 ### 2.3 Assumptions
 - Old tabs stay open after the new frontend is served. The old frontend counts as live until it is explicitly retired.

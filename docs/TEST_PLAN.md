@@ -62,6 +62,17 @@ Time: 157 seconds. The type check and the linter pass without errors.
 
 The benchmark results are in the [report](REPORT.md), section 4: 12 of 12 planted bugs caught, 0 of 6 false alarms.
 
+### Tests on GitHub
+
+The first automatic run on GitHub was on 24 December 2026, for commit `9e70630`. The type check, the linter and all tests passed on both systems without any change to the code.
+
+| System | PostgreSQL | Tests passed | Time of the tests |
+|---|---|---|---|
+| Ubuntu Linux | 18.7, installed on the machine | 99 of 99 | 265 s |
+| macOS | 18.7, from the npm package | 99 of 99 | 231 s |
+
+The Linux run also shows that the tool works with a PostgreSQL that is already installed. The development computer has none, so this had not been tested before.
+
 ### Code coverage
 
 | Part | Statements | Branches | Functions | Lines |
@@ -101,8 +112,7 @@ Umami 2.17.0 to 2.18.0 was rehearsed in smart and exhaustive mode. All 16 verdic
 The dashboard was opened in a browser and checked with screenshots: overview, live progress, failure page, and before-and-after page.
 
 ## 5. What is not tested
-- Linux and Intel Macs (the code has no special parts for the Mac, but it was only run on an Apple M3 Pro).
-- A PostgreSQL that is installed on the computer (none was available; only the embedded one was used).
-- The two GitHub Actions files: the tests of this project (`.github/workflows/ci.yml`) and the example for other projects. Nothing was pushed, so they have never run.
+- Windows and Intel Macs, and PostgreSQL versions other than 18.
+- The example file for other projects (`examples/github-actions.yml`) has never run. The workflow of this project has.
 - Real users. A test is prepared in [USER_TEST.md](USER_TEST.md), but nobody has taken it yet.
 - Screen readers. Keyboard use and text labels are tested.

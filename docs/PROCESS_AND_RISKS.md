@@ -15,7 +15,7 @@ The work was planned as eight increments that build on each other. The commits d
 | 7 | 18 benchmark releases and scoring | `06061bd`, `48efe7a`, results in `4e0d682` |
 | 8 | Documents and final check | `06061bd`, `4e0d682`, `19d6e19` |
 
-**What this process did not have.** The commits of these eight increments were all made in one night, between 01:55 and 03:12 on 24 December 2026. There was no schedule with effort estimates, no issue tracker, no review by a second person, no automatic test run on a server and no feedback from users between increments. The feedback came only from tests and measurements. For example, the first benchmark runs led to a new search algorithm (`06061bd`) and to parallel checks (`48efe7a`).
+**What this process did not have.** The commits of these eight increments were all made in one night, between 01:55 and 03:12 on 24 December 2026. There was no schedule with effort estimates, no issue tracker, no review by a second person and no feedback from users between increments. The feedback came only from tests and measurements. For example, the first benchmark runs led to a new search algorithm (`06061bd`) and to parallel checks (`48efe7a`).
 
 **Why incremental?** The requirements were known at the start, but it was not known whether running many app versions in real browsers would be fast and reliable enough. The incremental model puts such risky parts early (runner in increment 2) and gives feedback after every step.
 
@@ -24,6 +24,8 @@ The work was planned as eight increments that build on each other. The commits d
 **Why not Scrum?** Scrum is made for a team with roles and meetings. This is a one-person project. Some habits were kept: small steps, a visible progress list (`PROGRESS.md`) and a record of decisions (`DECISIONS.md`).
 
 **After the eight increments.** On the morning of the same day the process description was corrected, coverage was measured, and a real release was rehearsed. For the real release the order was: read the code, commit the expected result (`5e130c5`), run, compare. The runs led to three changes in the tool, listed in [RESULT.md](../real-world/umami/RESULT.md).
+
+**Automatic tests on a server** were added last. Since 24 December 2026, every push of code to GitHub runs all tests on Linux and macOS. During the increments there was no such check.
 
 **Change request 1.** The comparison with real user reports showed that the tool missed problems that happen *while* a migration runs. This was handled as a formal change: request with effects and alternatives ([CHANGE_REQUEST_1.md](CHANGE_REQUEST_1.md)), new requirements FR-24 to FR-26, design, code, tests, and a new run on the same release. The expected result was committed (`f93155d`) before the code (`0f44f84`).
 

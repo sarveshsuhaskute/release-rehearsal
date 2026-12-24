@@ -20,7 +20,7 @@
 | Real release (Umami 2.17 to 2.18) | rehearsed, see `real-world/umami/RESULT.md` |
 | Change request 1, migration check (version 1.1.0) | done, see `docs/CHANGE_REQUEST_1.md` |
 | User test with other people | **open**, prepared in `docs/USER_TEST.md` |
-| Tests on GitHub (Linux and macOS) | **open**, nothing was pushed |
+| Tests on GitHub (Linux and macOS) | 99 of 99 pass on both |
 | Benchmark on all 18 releases | done, results in `benchmark/results` |
 | phone-to-mobile: failure, evidence, verified fix, safe order | shown in the terminal and in the dashboard |
 | Dashboard checked with screenshots | done, pictures in `docs/images` |

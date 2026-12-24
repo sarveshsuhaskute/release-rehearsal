@@ -12,15 +12,15 @@ jobs:
     timeout-minutes: 30
     steps:
       # The new version: the code of this pull request.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { path: new }
       # The old version: what is live now.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { path: old, ref: "${{ github.base_ref }}" }
       # The tool itself.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { path: tool, repository: "your-name/release-rehearsal" }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 24 }
 
       - run: npm ci && npm run build
@@ -36,7 +36,7 @@ jobs:
 
       - name: Keep the evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rehearsal
           path: |
