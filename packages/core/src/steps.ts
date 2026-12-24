@@ -89,6 +89,11 @@ export async function runStep(ctx: StepContext, step: Step): Promise<'done' | 's
   try {
     if ('open' in step) {
       await page.goto(ctx.origin + step.open, { timeout: Math.max(timeout, 15_000), waitUntil: 'load' });
+      // A page that was drawn by the server looks ready before its script has taken over. A click in this
+      // moment is lost, so wait until the browser has nothing left to do.
+      await page.evaluate(() => new Promise<void>((resolve) => {
+        requestIdleCallback(() => requestIdleCallback(() => resolve(), { timeout: 5000 }), { timeout: 5000 });
+      }));
       return 'done';
     }
     if ('expect' in step) {
