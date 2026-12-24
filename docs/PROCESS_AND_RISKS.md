@@ -15,7 +15,7 @@ The work was planned as eight increments that build on each other. The commits d
 | 7 | 18 benchmark releases and scoring | `06061bd`, `48efe7a`, results in `4e0d682` |
 | 8 | Documents and final check | `06061bd`, `4e0d682`, `19d6e19` |
 
-**What this process did not have.** All commits were made in one night, on 24 December 2026. There was no schedule with effort estimates, no issue tracker, no review by a second person, no automatic test run on a server and no feedback from users between increments. The feedback came only from tests and measurements. For example, the first benchmark runs led to a new search algorithm (`06061bd`) and to parallel checks (`48efe7a`).
+**What this process did not have.** The commits of these eight increments were all made in one night, between 01:55 and 03:12 on 24 December 2026. There was no schedule with effort estimates, no issue tracker, no review by a second person, no automatic test run on a server and no feedback from users between increments. The feedback came only from tests and measurements. For example, the first benchmark runs led to a new search algorithm (`06061bd`) and to parallel checks (`48efe7a`).
 
 **Why incremental?** The requirements were known at the start, but it was not known whether running many app versions in real browsers would be fast and reliable enough. The incremental model puts such risky parts early (runner in increment 2) and gives feedback after every step.
 
