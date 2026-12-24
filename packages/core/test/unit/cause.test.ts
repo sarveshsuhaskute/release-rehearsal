@@ -33,6 +33,15 @@ describe('one-line causes', () => {
     expect(c.text).toBe('The answer of the new backend to GET /api/items has "500.00" (text) in "fee", where the old page normally gets "500" (a number).');
   });
 
+  it('does not name ids, times or tokens that differ in every run', () => {
+    const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+    const body = (n: number, region: string) => JSON.stringify({ id: id(n), at: `2026-01-0${n}T10:00:00Z`, token: 'x'.repeat(50) + n, region });
+    const answer = (n: number, region: string) => exchange({ responseBody: body(n, region) });
+    const same = { exchange: answer(2, 'CA'), exchanges: [answer(2, 'CA')], normal: [answer(1, 'CA')], wrongValue: wrong('a', 'b') };
+    expect(findCause({ ...base, ...same }).known).toBe(false);
+    expect(findCause({ ...base, ...same, exchanges: [answer(2, 'NY')] }).text).toContain('"region"');
+  });
+
   it('says "cause unknown" instead of guessing', () => {
     const cases: Partial<CauseInput>[] = [
       { wrongValue: wrong('5', '6'), exchange: exchange() },

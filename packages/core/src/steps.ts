@@ -16,12 +16,18 @@ export class StepFailure extends Error {
 
 const ROW = 'tr, li, [role="row"], [data-testrow]';
 
-function find(page: Page, target: { id: string; row?: string | undefined }): Locator {
-  if (target.row === undefined) return page.getByTestId(target.id).first();
-  return page.locator(ROW).filter({ hasText: target.row }).first().getByTestId(target.id).first();
+interface Target {
+  id?: string | undefined;
+  css?: string | undefined;
+  row?: string | undefined;
 }
 
-const place = (t: { id: string; row?: string | undefined }) => (t.row === undefined ? `"${t.id}"` : `"${t.id}" in the row "${t.row}"`);
+function find(page: Page, target: Target): Locator {
+  const scope = target.row === undefined ? page : page.locator(ROW).filter({ hasText: target.row }).first();
+  return (target.css === undefined ? scope.getByTestId(target.id!) : scope.locator(target.css)).first();
+}
+
+const place = (t: Target) => `"${t.css ?? t.id}"${t.row === undefined ? '' : ` in the row "${t.row}"`}`;
 
 export function describeStep(step: Step): string {
   if ('open' in step) return `open ${step.open}`;
@@ -101,8 +107,10 @@ export async function runStep(ctx: StepContext, step: Step): Promise<'done' | 's
     const target = 'fill' in step ? step.fill : 'select' in step ? step.select : step.click;
     const locator = find(page, target);
     if (target.optional) {
-      // The element may exist in one version only. Wait until the page is drawn, then decide.
-      await page.locator('[data-testid]').first().waitFor({ state: 'attached', timeout });
+      // The element may exist in one version only. With test ids, the page is drawn as soon as any of them
+      // is there. Without test ids, wait until the element appears or the page has settled.
+      if (target.id !== undefined) await page.locator('[data-testid]').first().waitFor({ state: 'attached', timeout });
+      else await until(ctx, async () => ({ ok: (await locator.count()) > 0, seen: null }));
       if ((await locator.count()) === 0) return 'skipped';
     }
     const { ok } = await until(ctx, async () => {

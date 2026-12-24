@@ -16,6 +16,14 @@ export function kindOf(v: unknown): string {
   return typeof v === 'string' ? 'text' : typeof v === 'number' ? 'a number' : 'true/false';
 }
 
+/** Values that differ in every run: ids, points in time and signed tokens. A difference between two of them means nothing. */
+const RANDOM = [
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+  /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d/,
+  /^[\w+/=.-]{40,}$/,
+];
+const bothRandom = (a: unknown, b: unknown) => typeof a === 'string' && typeof b === 'string' && RANDOM.some((r) => r.test(a) && r.test(b));
+
 /** Lists fields whose value differs, one entry per field name. The root is called "". */
 export function changedFields(normal: unknown, now: unknown): FieldChange[] {
   const out = new Map<string, FieldChange>();
@@ -27,7 +35,7 @@ export function changedFields(normal: unknown, now: unknown): FieldChange[] {
       for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
         if (key in a) visit(a[key], b[key], key); // extra fields do not disturb a page that never knew them
       }
-    } else if (a !== b && !out.has(field)) {
+    } else if (a !== b && !bothRandom(a, b) && !out.has(field)) {
       out.set(field, { field, normal: a, now: b });
     }
   };

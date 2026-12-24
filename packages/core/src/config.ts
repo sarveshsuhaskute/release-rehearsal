@@ -16,13 +16,17 @@ const app = z.strictObject({
   health: text.regex(/^(\/|https?:\/\/localhost:\{port\}\/)/, 'must be a path such as /health, or a URL such as http://localhost:{port}/health'),
 });
 
-const locator = { id: text, row: scalar.optional() };
+/** An element is named by its data-testid ("id") or, for apps without test ids, by a CSS selector ("css"). */
+const locator = { id: text.optional(), css: text.optional(), row: scalar.optional() };
+const oneName = (v: { id?: string | undefined; css?: string | undefined }) => (v.id === undefined) !== (v.css === undefined);
+const ONE_NAME = 'needs exactly one of "id" (the data-testid) or "css" (a CSS selector)';
 const step = z.union([
   z.strictObject({ open: text.startsWith('/', 'must start with /') }),
-  z.strictObject({ fill: z.strictObject({ ...locator, value: scalar, optional: z.boolean().default(false) }) }),
-  z.strictObject({ select: z.strictObject({ ...locator, value: scalar, optional: z.boolean().default(false) }) }),
-  z.strictObject({ click: z.strictObject({ ...locator, optional: z.boolean().default(false) }) }),
+  z.strictObject({ fill: z.strictObject({ ...locator, value: scalar, optional: z.boolean().default(false) }).refine(oneName, ONE_NAME) }),
+  z.strictObject({ select: z.strictObject({ ...locator, value: scalar, optional: z.boolean().default(false) }).refine(oneName, ONE_NAME) }),
+  z.strictObject({ click: z.strictObject({ ...locator, optional: z.boolean().default(false) }).refine(oneName, ONE_NAME) }),
   z.strictObject({ expect: z.strictObject({ ...locator, contains: scalar.optional(), equals: scalar.optional() })
+    .refine(oneName, ONE_NAME)
     .refine((v) => (v.contains === undefined) !== (v.equals === undefined), 'needs exactly one of "contains" or "equals"') }),
 ], { error: 'must be one of: open, fill, select, click, expect (check the spelling and the fields inside it)' });
 

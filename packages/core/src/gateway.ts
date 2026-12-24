@@ -52,6 +52,7 @@ export class Gateway {
           res.end(answer);
         };
         const headers: typeof req.headers = { ...req.headers, connection: 'close', 'accept-encoding': 'identity' };
+        headers['x-forwarded-for'] ??= '127.0.0.1'; // as a load balancer does
         delete headers['if-none-match']; // always get the full answer, so that it can be recorded
         delete headers['if-modified-since'];
         const out = request(new URL(target, isApi ? route.backendUrl : route.frontendUrl), {

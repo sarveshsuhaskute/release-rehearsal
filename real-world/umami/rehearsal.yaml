@@ -1,0 +1,41 @@
+# Umami v2.17.0 -> v2.18.0, a real release of an open-source web analytics app.
+# Run ./prepare.sh in this folder first. The code of Umami and its migrations are not changed.
+version: 1
+name: umami-2.18
+description: "Umami v2.17.0 to v2.18.0: campaign fields, visitor ids, and hostname moved from the session to the event."
+
+old:
+  frontend: { dir: ./build/v2.17.0, health: /login, start: "APP_SECRET=rehearsal ENABLE_TEST_CONSOLE=1 DISABLE_TELEMETRY=1 DISABLE_UPDATES=1 NEXT_TELEMETRY_DISABLED=1 exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p {port}" }
+  backend: { dir: ./build/v2.17.0, health: /api/heartbeat, start: "APP_SECRET=rehearsal DISABLE_BOT_CHECK=1 DISABLE_TELEMETRY=1 NEXT_TELEMETRY_DISABLED=1 exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p {port}" }
+new:
+  frontend: { dir: ./build/v2.18.0, health: /login, start: "APP_SECRET=rehearsal ENABLE_TEST_CONSOLE=1 DISABLE_TELEMETRY=1 DISABLE_UPDATES=1 NEXT_TELEMETRY_DISABLED=1 exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p {port}" }
+  backend: { dir: ./build/v2.18.0, health: /api/heartbeat, start: "APP_SECRET=rehearsal DISABLE_BOT_CHECK=1 DISABLE_TELEMETRY=1 NEXT_TELEMETRY_DISABLED=1 exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p {port}" }
+
+api_prefix: /api
+
+database:
+  schema: ./build/db/schema.sql      # the seven migrations that v2.17.0 already has
+  seed: ./seed.sql
+  migrations:
+    - ./build/db/08_add_utm_clid.sql
+    - ./build/db/09_update_hostname_region.sql
+    - ./build/db/10_add_distinct_id.sql
+
+scenarios: ./scenarios.yaml
+
+# Umami applies all migrations when the new version starts. In a rolling update
+# the old servers are still running at that moment.
+release_order:
+  - migrate
+  - migrate
+  - migrate
+  - start_new_backend
+  - retire_old_backend
+  - serve_new_frontend
+  - retire_old_frontend
+
+options:
+  step_timeout_ms: 30000
+  settle_ms: 2500
+  start_timeout_ms: 60000
+  workers: 3

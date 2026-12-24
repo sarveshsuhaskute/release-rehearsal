@@ -330,6 +330,7 @@ export class Session {
         }
 
         await steps(scenario.submit);
+        if (scenario.saved.length) await gateway.idle(150, config.stepTimeoutMs); // the last click may still be sending
         for (const check of scenario.saved) {
           await runSavedCheck((sql, values) => this.#database.query(database, sql, values), check);
           stepLog.push(`ok: saved row in "${check.table}"`);

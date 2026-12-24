@@ -1,0 +1,58 @@
+# Umami has no data-testid attributes, so elements are named by CSS selectors.
+# admin / umami is the published default login of a new Umami installation.
+- id: add-website
+  title: Sign in and add a website
+  prepare:
+    - open: /login
+    - fill: { css: "[data-test=input-username] input", value: admin }
+    - fill: { css: "[data-test=input-password] input", value: umami }
+    - click: { css: "[data-test=button-submit]" }
+    - expect: { css: main, contains: Bakery }
+    - open: /settings/websites
+    - click: { css: "[data-test=button-website-add]" }
+    - fill: { css: "[data-test=input-name] input", value: Flower shop }
+    - fill: { css: "[data-test=input-domain] input", value: flowers.example }
+  submit:
+    - click: { css: "[data-test=button-submit]" }
+    - expect: { css: main, contains: Flower shop }
+  verify:
+    - open: /settings/websites
+    - expect: { css: main, contains: flowers.example }
+  saved:
+    - table: website
+      where: { domain: flowers.example }
+      expect: { name: Flower shop }
+
+- id: track-event
+  title: A visitor of a tracked page clicks a button
+  prepare:
+    - open: /login
+    - fill: { css: "[data-test=input-username] input", value: admin }
+    - fill: { css: "[data-test=input-password] input", value: umami }
+    - click: { css: "[data-test=button-submit]" }
+    - expect: { css: main, contains: Bakery }
+    # Umami's own test page: it loads the real tracking script and has a button that is tracked.
+    - open: /console/11111111-1111-4111-8111-111111111111
+    - expect: { css: "#send-event-button", contains: Send event }
+  submit:
+    - click: { css: "#send-event-button" }
+  verify:
+    - open: /websites/11111111-1111-4111-8111-111111111111/events
+    - expect: { css: main, contains: button-click }
+  saved:
+    - table: website_event
+      where: { event_name: button-click }
+      expect: { event_type: 2 }
+
+- id: view-visitor
+  title: Look at the details of a visitor from before the release
+  prepare:
+    - open: /login
+    - fill: { css: "[data-test=input-username] input", value: admin }
+    - fill: { css: "[data-test=input-password] input", value: umami }
+    - click: { css: "[data-test=button-submit]" }
+    - expect: { css: main, contains: Bakery }
+  verify:
+    - open: /websites/11111111-1111-4111-8111-111111111111/sessions/22222222-2222-4222-8222-222222222222
+    - expect: { css: main, contains: Fresno }
+    - expect: { css: main, contains: California }

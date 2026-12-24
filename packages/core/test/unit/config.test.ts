@@ -97,6 +97,13 @@ describe('loadConfig', () => {
     expect(errorsOf(config({ scenarios: SCENARIO + SCENARIO }))).toMatch(/"save" is used more than once/);
   });
 
+  it('accepts a CSS selector instead of a test id, but not both or neither', () => {
+    const one = (target: string) => config({ scenarios: `\n  - { id: a, title: A, verify: [{ open: / }, { expect: { ${target}, equals: 1 } }] }` });
+    expect(load(one("css: '#total'")).scenarios[0]!.verify[1]).toEqual({ expect: { css: '#total', equals: '1' } });
+    expect(errorsOf(one("css: '#total', id: total"))).toMatch(/verify\.1/);
+    expect(errorsOf(one('row: x'))).toMatch(/verify\.1/);
+  });
+
   it('explains what is wrong with a release order', () => {
     expect(errorsOf(config({ order: '[jump]' }))).toMatch(/release_order\.0: must be one of: migrate/);
     expect(errorsOf(config({ order: '[retire_old_backend]' }))).toMatch(/new backend has not been started yet/);
