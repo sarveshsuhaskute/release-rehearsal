@@ -10,7 +10,10 @@
     - expect: { css: main, contains: Bakery }
     - open: /settings/websites
     - click: { css: "[data-test=button-website-add]" }
+    # Click into each field before typing, as Umami's own browser tests do.
+    - click: { css: "[data-test=input-name] input" }
     - fill: { css: "[data-test=input-name] input", value: Flower shop }
+    - click: { css: "[data-test=input-domain] input" }
     - fill: { css: "[data-test=input-domain] input", value: flowers.example }
   submit:
     - click: { css: "[data-test=button-submit]" }

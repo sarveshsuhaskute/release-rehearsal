@@ -38,4 +38,4 @@ options:
   step_timeout_ms: 30000
   settle_ms: 2500
   start_timeout_ms: 60000
-  workers: 3
+  workers: 2                         # each run needs one or two Next.js servers

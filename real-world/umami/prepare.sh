@@ -5,6 +5,7 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p build && cd build
+touch .metadata_never_index # keeps macOS from indexing the packages
 
 # Umami reports its version to its makers after a build and looks for updates. Both are switched off.
 export DISABLE_TELEMETRY=1 NEXT_TELEMETRY_DISABLED=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0
