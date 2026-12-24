@@ -18,6 +18,7 @@ describe('one-line causes', () => {
 
   it('names a missing endpoint and repeats the message of a rejected request', () => {
     expect(findCause({ ...base, exchange: exchange({ status: 404, method: 'POST' }) }).text).toBe('The old page calls POST /api/items, but the new backend answers "404 not found".');
+    expect(findCause({ ...base, exchange: exchange({ status: 405, responseBody: null }) }).text).toBe('The old page calls GET /api/items, but the new backend does not allow GET at this address (405).');
     expect(findCause({ ...base, exchange: exchange({ status: 400, responseBody: '{"error":"size is required"}' }) }).text).toContain('"size is required"');
   });
 

@@ -19,4 +19,5 @@ id('save').onclick = async () => {
   list();
 };
 </script>`;
-createServer((_req, res) => res.setHeader('content-type', 'text/html').end(page)).listen(process.env.PORT, '127.0.0.1');
+const moved = '<!doctype html><title>Moved</title><script>location.href = "/"</script>'; // redirects after it was loaded
+createServer((req, res) => res.setHeader('content-type', 'text/html').end(req.url === '/moved' ? moved : page)).listen(process.env.PORT, '127.0.0.1');

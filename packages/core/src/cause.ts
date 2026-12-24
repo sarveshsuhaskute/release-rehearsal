@@ -104,6 +104,7 @@ export function findCause(c: CauseInput): Cause {
     return { category: 'server-error', known: false, text: `Cause unknown: the ${c.backend} backend answered ${x.status} to ${route(x)} without logging a reason.` };
   }
   if (x && x.status === 404) return cause('missing-endpoint', `The ${c.page} page calls ${route(x)}, but the ${c.backend} backend answers "404 not found".`);
+  if (x && x.status === 405) return cause('request-rejected', `The ${c.page} page calls ${route(x)}, but the ${c.backend} backend does not allow ${x.method} at this address (405).`);
   if (x && x.status >= 400) return cause('request-rejected', `The ${c.backend} backend rejects the request of the ${c.page} page (${route(x)}): "${serverMessage(x)}".`);
 
   const changed = changedAnswer(c);

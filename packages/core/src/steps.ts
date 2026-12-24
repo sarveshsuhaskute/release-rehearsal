@@ -83,17 +83,30 @@ async function until<T>(ctx: StepContext, probe: () => Promise<{ ok: boolean; se
   return last;
 }
 
+/**
+ * A page that was drawn by the server looks ready before its script has taken over. A click in this
+ * moment is lost, so wait until the browser has nothing left to do. The page may also send the user
+ * somewhere else first, for example to the login page; then wait for that page instead.
+ */
+async function untilIdle(page: Page): Promise<void> {
+  for (let redirects = 0; redirects < 5; redirects++) {
+    try {
+      return await page.evaluate(() => new Promise<void>((resolve) => {
+        requestIdleCallback(() => requestIdleCallback(() => resolve(), { timeout: 5000 }), { timeout: 5000 });
+      }));
+    } catch {
+      await page.waitForLoadState('load').catch(() => {});
+    }
+  }
+}
+
 export async function runStep(ctx: StepContext, step: Step): Promise<'done' | 'skipped'> {
   const { page, timeoutMs: timeout } = ctx;
   const name = describeStep(step);
   try {
     if ('open' in step) {
       await page.goto(ctx.origin + step.open, { timeout: Math.max(timeout, 15_000), waitUntil: 'load' });
-      // A page that was drawn by the server looks ready before its script has taken over. A click in this
-      // moment is lost, so wait until the browser has nothing left to do.
-      await page.evaluate(() => new Promise<void>((resolve) => {
-        requestIdleCallback(() => requestIdleCallback(() => resolve(), { timeout: 5000 }), { timeout: 5000 });
-      }));
+      await untilIdle(page);
       return 'done';
     }
     if ('expect' in step) {

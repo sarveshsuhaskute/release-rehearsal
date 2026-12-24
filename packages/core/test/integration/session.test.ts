@@ -62,6 +62,15 @@ describe('running combinations', () => {
     expect(f.evidence.exchanges.every((x) => x.status < 400)).toBe(true);
   });
 
+  it('follows a page that sends the user on right after loading', async () => {
+    fixture = makeFixture();
+    const [scenario] = fixture.config.scenarios;
+    scenario!.prepare[0] = { open: '/moved' };
+    scenario!.verify[0] = { open: '/moved' };
+    session = await Session.open(fixture.config, { workDir: path.join(fixture.dir, 'work'), evidenceDir: path.join(fixture.dir, 'evidence') });
+    expect((await session.check(single('old', 'old', 0))).verdict).toBe('pass');
+  });
+
   it('reports a backend that does not start, with the reason from its log', async () => {
     const s = await open({ newBackend: 'crash=1' });
     const f = await onlyFailure(s, single('new', 'new', 0));
