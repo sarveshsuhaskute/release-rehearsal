@@ -52,3 +52,12 @@ Each entry: what was decided, and why.
 31. **A bug counts as caught only if the tool names the check that the planted bug breaks.** A lucky alarm for another reason does not count.
 32. **The benchmark runs one release at a time.** Running them in parallel would be faster but would spoil the time measurements.
 33. **Combination counts include the rollback check.** This makes the smart mode look worse, not better. The number without it is in a separate CSV column.
+
+## Real release
+
+34. **Umami 2.17.0 to 2.18.0 was chosen for the real test.** It has a page, an API and PostgreSQL, plain SQL migrations, a free licence, and runs without Docker. It was picked *because* its migrations drop and rename columns, so it tests whether the tool can find and explain real problems, not how common they are.
+35. **The expected result was committed before the first run** (`real-world/umami/EXPECTED.md`) and is not changed afterwards.
+36. **Umami's code is not part of this repository.** `prepare.sh` downloads two exact commits and builds them. Telemetry and update checks are switched off, install scripts and the geo database are skipped.
+37. **Elements can be named by a CSS selector.** Real apps seldom have the test ids of the demo app. Test ids stay the recommended way.
+38. **After opening a page, the tool waits until the browser is idle.** Umami's pages are drawn by the server and look ready before their script runs, so early clicks were lost. The first version of this wait failed on pages that redirect; the evidence of a rehearsal showed it, it was fixed, and all reported Umami runs were made afterwards.
+39. **Ids, times and tokens are ignored when answers are compared.** They differ in every run of a real app and would be named as the cause by mistake.

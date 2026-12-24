@@ -70,7 +70,7 @@ So that one scenario cannot influence another, and a failure can be replayed exa
 The answers were written before the first run and are read only by the scorer. A bug counts as caught only if the tool names the check that the planted bug breaks. Six safe releases measure false alarms.
 
 **24. What is the biggest weakness of the evaluation?**
-I planted the bugs myself, in one small app that I also wrote. Real projects have other bugs, larger data and fewer test ids. The results may not carry over.
+I planted the 18 bugs myself, in a small app that I also wrote. I rehearsed only one real release, Umami 2.17 to 2.18, and I chose it because it looked risky. The tool found real problems there, including one that I had missed. But most of the trouble that users reported came from locks, large tables and an extra database view, which the tool does not test.
 
 **25. What would you do next?**
-Try real open-source releases, support several backend services, test data that was written before a migration, and add more automatic fixes.
+Rehearse many real releases chosen by a fixed rule, run migrations on large data while the old version is in use, support several backend services, and add more automatic fixes.

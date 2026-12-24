@@ -59,7 +59,7 @@ Your app must
 
 - read its port from the environment variable `PORT` (or use `{port}` in the start command),
 - read its database from `DATABASE_URL` (backend),
-- use stable `data-testid` attributes that are the same in both versions,
+- have elements that can be found in both versions, best by stable `data-testid` attributes, otherwise by CSS selectors,
 - call its API on the same address, under a prefix such as `/api`.
 
 Then write a `rehearsal.yaml`:
@@ -113,7 +113,19 @@ A scenario is written once and must work on both versions:
       expect: { phone|mobile: 98200 33333 }  # whichever of these columns exists
 ```
 
-Steps: `open`, `fill`, `select`, `click`, `expect` (`equals` or `contains`). `id` is the `data-testid`. `row` picks the table row or list item that contains this text.
+Steps: `open`, `fill`, `select`, `click`, `expect` (`equals` or `contains`). `id` is the `data-testid`. If your app has no test ids, use a CSS selector instead: `{ css: "#save" }`. `row` picks the table row or list item that contains this text.
+
+## A real release
+
+`real-world/umami` rehearses the step from Umami 2.17.0 to 2.18.0, a real release of an open-source analytics app. The expected result was written down before the first run. See [RESULT.md](real-world/umami/RESULT.md). To repeat it (about 3 GB of disk space and a free half hour):
+
+```bash
+real-world/umami/prepare.sh
+```
+
+```bash
+npx rehearse run real-world/umami/rehearsal.yaml
+```
 
 ## Tests
 
@@ -134,6 +146,7 @@ On GitHub, [.github/workflows/ci.yml](.github/workflows/ci.yml) is set up to run
 | `packages/dashboard` | the dashboard (React) |
 | `demo` | the clinic app, and the edits that make 19 releases from it |
 | `benchmark` | benchmark runner, answers, scorer, results |
+| `real-world` | the rehearsal of a real open-source release |
 | `docs` | all project documents |
 
 Documents: [requirements](docs/SRS.md), [design](docs/DESIGN.md), [test plan and results](docs/TEST_PLAN.md), [traceability](docs/TRACEABILITY.md), [process and risks](docs/PROCESS_AND_RISKS.md), [report](docs/REPORT.md), [viva questions](docs/VIVA.md), [demo script](docs/DEMO.md), [decisions](DECISIONS.md).

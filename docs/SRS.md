@@ -51,7 +51,7 @@ macOS or Linux, Node.js 22.18 or newer. No Docker, no paid service. PostgreSQL 1
 | FR-1 | Read a `rehearsal.yaml` file with the old and new app folders, start commands, health checks, ordered migrations, seed data, scenarios and release order. |
 | FR-2 | Validate the file, report all problems together, and name the setting and the reason for each. |
 | FR-3 | Run only the app folders named in the config, and warn that their code will be executed. |
-| FR-4 | Run scenarios that are written once and use stable test ids. Check the page and the saved data. |
+| FR-4 | Run scenarios that are written once and find elements by stable test ids, or by CSS selectors in apps without test ids. Check the page and the saved data. |
 | FR-5 | Start any combination on free ports, with a clean database for each scenario run. |
 | FR-6 | Stop all processes and delete all databases after a run, also after a crash, Ctrl+C or `kill -9`. |
 | FR-7 | Stale-tab test: load the page from the old frontend, move the release forward, submit from the same open page. |

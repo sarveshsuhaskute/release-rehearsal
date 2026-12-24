@@ -131,11 +131,29 @@ The old page was opened before the release and submitted afterwards. The picture
 
 ![Before and after the fix](images/fix.png)
 
+### 4.7 A real release: Umami 2.17.0 to 2.18.0
+
+To see whether the tool also works on code that I did not write, one real release was rehearsed: Umami, an open-source web analytics app. Its code and migrations were not changed. The expected result was committed before the first run. The full account is in [RESULT.md](../real-world/umami/RESULT.md).
+
+| | |
+|---|---|
+| Combinations that pass | 3 of 16: old version before and after migration 08, new version after all migrations |
+| Planned order | unsafe; rollback is unsafe after migration 09 |
+| Safe order | none; smart mode (8 of 16 combinations) and exhaustive mode agree |
+| Verdicts expected before the run | 16 of 16 correct |
+| Automatic fix | tried, tested, and correctly labelled as *not* sufficient |
+
+**It found something I had missed.** I expected that an old page with the new backend would show an empty region. In fact the user is sent back to the login page, because the login check changed from GET to POST.
+
+**Real users had trouble that the tool cannot find.** Of the five public reports about this upgrade that I looked at, only one is of a kind that the tool tests (a new server on an old database stage). The others were a database view that used a dropped column, a deadlock, and a migration that took too long on large tables.
+
+This release was chosen because it looked risky. It shows that the tool can find and explain real problems. It does not show how often such problems occur, or how many are missed.
+
 ## 5. Discussion
 
 **Question 1.** Mixed states can be run automatically. An average release took 13 seconds in smart mode, which is acceptable for a check on every pull request of a small app.
 
-**Question 2.** On these releases, the tool always gave the right answer. The answer is a proof about the *tested model*: it depends on the scenarios and on the allowed steps.
+**Question 2.** On the 18 benchmark releases, the tool always gave the right answer, and on the real release it gave the answer that was expected from the source code. The answer is a proof about the *tested model*: it depends on the scenarios and on the allowed steps.
 
 **Question 3.** About a third of the combinations could be left out. The saving grows with the number of migrations, but shrinks when the release is unsafe.
 
@@ -148,7 +166,7 @@ The first search algorithm (A\*) tested every combination of case-01. It was rep
 
 **Of the evaluation**
 - The author planted the bugs and wrote the tool. The bugs may fit the tool too well. This is the most important limit.
-- One small app, 18 releases, three scenarios, tiny data. A result of 12 of 12 on such a set does not mean that the tool finds every bug.
+- One small app with 18 releases and one real release that was chosen by hand, three scenarios each, tiny data. A result of 12 of 12 on such a set does not mean that the tool finds every bug.
 - Six safe releases are too few to state a false-alarm rate.
 - Each release was timed once, on a computer that was also doing other work.
 
@@ -158,13 +176,14 @@ The first search algorithm (A\*) tested every combination of case-01. It was rep
 - Old tabs are always opened at the very start of the release. Tabs opened in the middle, and new tabs that become stale when the database moves on, are not tested.
 - Old and new pages with the *same* single backend are tested one by one. Data written by the old page and read by the new page is tested only while two backends are live.
 - Data that the old version writes *before* a migration, and the migration then changes, is covered only by the seed data.
-- Load, locks and the running time of migrations on large tables are not measured.
+- Load, locks and the running time of migrations on large tables are not measured. The same is true for database objects that are missing in the rehearsed database, such as views made by hand. The reports about the Umami release show that these are common causes of failed upgrades.
 - The fix for a renamed column does not recreate indexes and constraints; it lists them.
 - The adapter needs the line `app.use(express.json())` in the start file of the backend.
 - The apps run with the rights of the user. The tool is not a sandbox.
 
 ## 7. Future work
-- Rehearse real releases from open-source projects, with bugs that other people made.
+- Rehearse many real releases, chosen by a fixed rule instead of by hand.
+- Run each migration on a large copy of the data while the old version is in use, to find locks and long running times.
 - Test data that was written before a migration, and tabs opened at every step.
 - Run several undecided checks in parallel in smart mode, to remove the cases where it is slower.
 - More automatic fixes: NOT NULL columns, removed endpoints.
@@ -182,3 +201,4 @@ The bibliographic details of these sources were checked online on 24 December 20
 5. Xata: *pgroll: zero-downtime, reversible schema migrations for PostgreSQL.* https://github.com/xataio/pgroll
 6. Pact documentation: *Can I Deploy.* https://docs.pact.io/can_i_deploy
 7. C. Dellin, S. Srinivasa: *A Unifying Formalism for Shortest Path Problems with Expensive Edge Evaluations via Lazy Best-First Search over Paths with Edge Selectors.* ICAPS 2016, pp. 459–467. https://arxiv.org/abs/1603.03490
+8. Umami, releases v2.17.0 (commit `38ab685`) and v2.18.0 (commit `1552a3f`). https://github.com/umami-software/umami

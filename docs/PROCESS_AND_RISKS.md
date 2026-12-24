@@ -23,6 +23,8 @@ The work was planned as eight increments that build on each other. The commits d
 
 **Why not Scrum?** Scrum is made for a team with roles and meetings. This is a one-person project. Some habits were kept: small steps, a visible progress list (`PROGRESS.md`) and a record of decisions (`DECISIONS.md`).
 
+**After the eight increments.** On the morning of the same day the process description was corrected, coverage was measured, and a real release was rehearsed. For the real release the order was: read the code, commit the expected result (`5e130c5`), run, compare. The runs led to three changes in the tool, listed in [RESULT.md](../real-world/umami/RESULT.md).
+
 ## 2. Risk plan
 
 Chance and effect: 1 = low, 3 = high. Score = chance × effect.
@@ -35,7 +37,7 @@ Chance and effect: 1 = low, 3 = high. Score = chance × effect.
 | R4 | Tool reports a wrong cause | 2 | 3 | 6 | Rules only repeat facts from the evidence; otherwise "cause unknown" | Unit tests for each rule |
 | R5 | A generated fix is wrong | 2 | 3 | 6 | Work on a copy; "verified" only after a second rehearsal | Both kinds of fix are rehearsed |
 | R6 | The search has a bug | 2 | 3 | 6 | Compare with two other methods on 400 random graphs; exhaustive mode | All agree |
-| R7 | Benchmark is too kind to the tool | 3 | 2 | 6 | Answers in a separate file, written before the first run; a bug counts only if the right check is named; limits stated openly | Remains the main weakness, see report |
+| R7 | Benchmark is too kind to the tool | 3 | 2 | 6 | Answers in a separate file, written before the first run; a bug counts only if the right check is named; limits stated openly | Partly reduced by rehearsing one real release with a prediction that was committed first. It was chosen by hand, so this stays the main weakness |
 | R8 | No PostgreSQL on the computer | 2 | 3 | 6 | Fall back to the embedded-postgres package | Used on the development computer |
 | R9 | Another website starts code through the dashboard | 1 | 3 | 3 | Local address only, Host check, special header | Covered by a test |
 | R10 | Work is interrupted | 2 | 2 | 4 | `PROGRESS.md` and local commits | Not interrupted. Commits were less frequent than planned: seven for eight increments, some of them combined |

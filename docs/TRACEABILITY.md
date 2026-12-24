@@ -7,7 +7,7 @@ Paths are shortened: `core` = `packages/core/src`, `cli` = `packages/cli/src`, `
 | FR-1 read config | 2 | `core/config.ts` | `core-test/unit/config.test.ts`: accepts a complete file |
 | FR-2 validate config | 2 | `core/config.ts` | `config.test.ts`: all rejection tests; `cli-test/e2e/cli.test.ts`: answers 2 |
 | FR-3 named folders, warning | 9.7 | `cli/main.ts` (`warnAboutCode`), `ui/main.tsx` | `cli.test.ts`: answers 0 and writes JSON (checks the warning) |
-| FR-4 scenarios, page and data | 9.1 | `core/steps.ts` | `core-test/integration/session.test.ts`: silent data loss |
+| FR-4 scenarios, page and data | 9.1 | `core/steps.ts` | `core-test/integration/session.test.ts`: silent data loss, page that redirects; `config.test.ts`: CSS selector; rehearsal of Umami (`real-world/umami`) |
 | FR-5 free ports, clean database | 9.4 | `core/processes.ts`, `core/postgres.ts`, `core/session.ts` | `session.test.ts`: passes on a healthy release (checks the inventory) |
 | FR-6 clean-up | 9.3 | `core/watchdog.mjs`, `core/processes.ts`, `core/session.ts` | `core-test/integration/cleanup.test.ts`: four ways to stop |
 | FR-7 stale tab | 5, 9.1 | `core/session.ts` (`#trial`) | `session.test.ts`: stale tab |

@@ -1,0 +1,294 @@
+{
+  "project": "umami-2.18",
+  "startedAt": "2026-12-24T03:09:48.236Z",
+  "verdict": "unsafe",
+  "headline": "The release order in the config is unsafe, and no safe order exists with the allowed steps.",
+  "seconds": 1720,
+  "combinationsTested": 16,
+  "combinationsForOrder": 16,
+  "combinationsTotal": 16,
+  "dataChecks": 0,
+  "scenarioRuns": 146,
+  "brokenInOrder": [
+    "combo:old/old/2",
+    "combo:old/old/3",
+    "combo:old/new/3"
+  ],
+  "flakyChecks": 0,
+  "causes": [
+    {
+      "check": "combo:old/new/0",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/0",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/0",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/0",
+      "mode": "stale-tab",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/0",
+      "mode": "stale-tab",
+      "cause": "The new backend uses the column \"utm_source\", which does not exist before any migration has run.",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/0",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/0",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/0",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/new/0",
+      "mode": "fresh",
+      "cause": "The new backend uses the column \"distinct_id\", which does not exist before any migration has run.",
+      "known": true
+    },
+    {
+      "check": "combo:new/new/0",
+      "mode": "fresh",
+      "cause": "The new backend uses the column \"distinct_id\", which does not exist before any migration has run.",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/1",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/1",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/1",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/1",
+      "mode": "stale-tab",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/1",
+      "mode": "stale-tab",
+      "cause": "The new backend uses the column \"hostname\", which does not exist after migration 1 (08_add_utm_clid.sql).",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/1",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/1",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/1",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/new/1",
+      "mode": "fresh",
+      "cause": "The new backend uses the column \"distinct_id\", which does not exist after migration 1 (08_add_utm_clid.sql).",
+      "known": true
+    },
+    {
+      "check": "combo:new/new/1",
+      "mode": "fresh",
+      "cause": "The new backend uses the column \"distinct_id\", which does not exist after migration 1 (08_add_utm_clid.sql).",
+      "known": true
+    },
+    {
+      "check": "combo:old/old/2",
+      "mode": "fresh",
+      "cause": "The old backend uses the column \"hostname\", which does not exist after migration 2 (09_update_hostname_region.sql).",
+      "known": true
+    },
+    {
+      "check": "combo:old/old/2",
+      "mode": "fresh",
+      "cause": "The old backend uses the column \"hostname\", which does not exist after migration 2 (09_update_hostname_region.sql).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/2",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/2",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/2",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/2",
+      "mode": "stale-tab",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/2",
+      "mode": "stale-tab",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/2",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/2",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/2",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/new/2",
+      "mode": "fresh",
+      "cause": "The new backend uses the column \"distinct_id\", which does not exist after migration 2 (09_update_hostname_region.sql).",
+      "known": true
+    },
+    {
+      "check": "combo:new/new/2",
+      "mode": "fresh",
+      "cause": "The new backend uses the column \"distinct_id\", which does not exist after migration 2 (09_update_hostname_region.sql).",
+      "known": true
+    },
+    {
+      "check": "combo:old/old/3",
+      "mode": "fresh",
+      "cause": "The old backend uses the column \"hostname\", which does not exist after migration 3 (10_add_distinct_id.sql).",
+      "known": true
+    },
+    {
+      "check": "combo:old/old/3",
+      "mode": "fresh",
+      "cause": "The old backend uses the column \"hostname\", which does not exist after migration 3 (10_add_distinct_id.sql).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/3",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/3",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/3",
+      "mode": "fresh",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/3",
+      "mode": "stale-tab",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:old/new/3",
+      "mode": "stale-tab",
+      "cause": "The old page calls GET /api/auth/verify, but the new backend does not allow GET at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/3",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/3",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    },
+    {
+      "check": "combo:new/old/3",
+      "mode": "fresh",
+      "cause": "The new page calls POST /api/auth/verify, but the old backend does not allow POST at this address (405).",
+      "known": true
+    }
+  ],
+  "safeOrder": null,
+  "rollbackLimit": 1,
+  "agreement": true,
+  "fixes": [],
+  "results": {
+    "combo:old/old/0": "pass",
+    "combo:old/new/0": "broken",
+    "combo:new/old/0": "broken",
+    "combo:new/new/0": "broken",
+    "combo:old/old/1": "pass",
+    "combo:old/new/1": "broken",
+    "combo:new/old/1": "broken",
+    "combo:new/new/1": "broken",
+    "combo:old/old/2": "broken",
+    "combo:old/new/2": "broken",
+    "combo:new/old/2": "broken",
+    "combo:new/new/2": "broken",
+    "combo:old/old/3": "broken",
+    "combo:old/new/3": "broken",
+    "combo:new/old/3": "broken",
+    "combo:new/new/3": "pass"
+  }
+}
