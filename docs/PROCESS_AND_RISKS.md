@@ -2,18 +2,20 @@
 
 ## 1. Process model: incremental development
 
-The project was built in eight increments. Each increment ended with working, tested software and a local commit.
+The work was planned as eight increments that build on each other. The commits do not match them one to one: some increments were committed together.
 
-| Increment | Result |
-|---|---|
-| 1 | Config validation, state model, clinic demo app |
-| 2 | Runner, scenarios, evidence |
-| 3 | Stale-tab and cross-version data tests |
-| 4 | Safe-order search, exhaustive mode, rollback check |
-| 5 | Fix suggester |
-| 6 | Command line and dashboard |
-| 7 | 18 benchmark releases and scoring |
-| 8 | Documents and final check |
+| Increment | Result | Commit |
+|---|---|---|
+| 1 | Config validation, state model, clinic demo app | `1e24093` |
+| 2 | Runner, scenarios, evidence | `b602089` |
+| 3 | Stale-tab and cross-version data tests | `b602089`, together with 2 |
+| 4 | Safe-order search, exhaustive mode, rollback check | `b0351b6` (first engine code already in `b602089`) |
+| 5 | Fix suggester | `b0351b6`, together with 4 |
+| 6 | Command line and dashboard | `b0351b6`, together with 4 and 5 |
+| 7 | 18 benchmark releases and scoring | `06061bd`, `48efe7a`, results in `4e0d682` |
+| 8 | Documents and final check | `06061bd`, `4e0d682`, `19d6e19` |
+
+**What this process did not have.** All commits were made in one night, on 24 December 2026. There was no schedule with effort estimates, no issue tracker, no review by a second person, no automatic test run on a server and no feedback from users between increments. The feedback came only from tests and measurements. For example, the first benchmark runs led to a new search algorithm (`06061bd`) and to parallel checks (`48efe7a`).
 
 **Why incremental?** The requirements were known at the start, but it was not known whether running many app versions in real browsers would be fast and reliable enough. The incremental model puts such risky parts early (runner in increment 2) and gives feedback after every step.
 
@@ -36,4 +38,4 @@ Chance and effect: 1 = low, 3 = high. Score = chance × effect.
 | R7 | Benchmark is too kind to the tool | 3 | 2 | 6 | Answers in a separate file, written before the first run; a bug counts only if the right check is named; limits stated openly | Remains the main weakness, see report |
 | R8 | No PostgreSQL on the computer | 2 | 3 | 6 | Fall back to the embedded-postgres package | Used on the development computer |
 | R9 | Another website starts code through the dashboard | 1 | 3 | 3 | Local address only, Host check, special header | Covered by a test |
-| R10 | Work is interrupted | 2 | 2 | 4 | Commits per phase, `PROGRESS.md` | Not needed |
+| R10 | Work is interrupted | 2 | 2 | 4 | `PROGRESS.md` and local commits | Not interrupted. Commits were less frequent than planned: seven for eight increments, some of them combined |

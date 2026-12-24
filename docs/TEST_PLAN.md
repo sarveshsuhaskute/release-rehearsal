@@ -56,6 +56,22 @@ Time: 147 seconds. The type check also passes without errors.
 
 The benchmark results are in the [report](REPORT.md), section 4: 12 of 12 planted bugs caught, 0 of 6 false alarms.
 
+### Code coverage
+
+Measured with `npm run test:coverage` on 24 December 2026, with the same 67 tests.
+
+| Part | Statements | Branches | Functions | Lines |
+|---|---|---|---|---|
+| Engine (`packages/core/src`) | 93.7 % | 80.9 % | 92.9 % | 96.2 % |
+| Command line and dashboard server (`packages/cli/src`) | 33.1 % | 15.1 % | 39.1 % | 36.2 % |
+| Benchmark scoring and charts | 90.3 % | 87.5 % | 100 % | 88.7 % |
+| **All measured files** | **85.2 %** | **70.4 %** | **85.1 %** | **88.3 %** |
+
+How to read this:
+- `main.ts` and `format.ts` of the command line show 0 %. The end-to-end tests do run them, but in a separate process, which this measurement does not see.
+- The React pages, the watchdog process, `benchmark/run.ts` and `benchmark/score.ts` are not part of the measurement.
+- Coverage says which lines ran, not whether their results are right.
+
 ### Problems found by testing during development
 
 | Problem | Found by | Solution |
@@ -74,5 +90,5 @@ The dashboard was opened in a browser and checked with screenshots: overview, li
 ## 5. What is not tested
 - Linux and Intel Macs (the code has no special parts for the Mac, but it was only run on an Apple M3 Pro).
 - A PostgreSQL that is installed on the computer (none was available; only the embedded one was used).
-- The example GitHub Actions file (nothing was pushed or deployed).
+- The two GitHub Actions files: the tests of this project (`.github/workflows/ci.yml`) and the example for other projects. Nothing was pushed, so they have never run.
 - Screen readers. Keyboard use and text labels are tested.

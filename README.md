@@ -121,7 +121,9 @@ Steps: `open`, `fill`, `select`, `click`, `expect` (`equals` or `contains`). `id
 npm test
 ```
 
-This checks types and runs unit, integration and end-to-end tests. `npm run test:unit` runs only the fast ones.
+This checks types and runs unit, integration and end-to-end tests. `npm run test:unit` runs only the fast ones, and `npm run test:coverage` also measures code coverage.
+
+On GitHub, [.github/workflows/ci.yml](.github/workflows/ci.yml) is set up to run the same tests on Linux and macOS for every push to `main` and every pull request.
 
 ## Folders
 
