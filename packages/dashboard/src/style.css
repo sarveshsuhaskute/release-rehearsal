@@ -105,14 +105,14 @@ button.cell:hover { filter: brightness(.92); }
 .step.safe small { color: var(--good); font-weight: 600; }
 .limit { position: relative; flex-basis: 100%; margin: .6rem 0 0; padding: .6rem .9rem; background: var(--warn-soft); border-top: 3px dashed var(--warn); font-size: .95rem; }
 
-.blocked, .plain, .fixes, .failures { margin: 0; padding: 0; list-style: none; }
+.blocked, .plain, .fixes, .failures, .migrations { margin: 0; padding: 0; list-style: none; }
 .blocked li { margin-top: .5rem; }
 .blocked .icon { color: var(--bad); }
 .after-fix { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .after-fix h3 { margin: 0; }
 .plain { list-style: disc; padding-left: 1.3rem; }
-.fixes li + li { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
-.fixes h3 { margin: 0; }
+.fixes li + li, .migrations li + li { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.fixes h3, .migrations h3 { margin: 0; }
 .fixes .button { margin-top: .75rem; }
 .fix-head { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: .4rem; }
 .badge { display: inline-flex; align-items: center; padding: .15rem .7rem; border-radius: 6px; font-size: .95rem; font-weight: 600; background: var(--none-soft); color: var(--muted); }

@@ -1,5 +1,5 @@
 /** Plain-text reports for the terminal. */
-import type { FixSuggestion, OrderReport, ReplayResult, RunReport, Verdict } from '@rehearsal/core';
+import type { FixSuggestion, MigrationReport, OrderReport, ReplayResult, RunReport, Verdict } from '@rehearsal/core';
 import { comboKey } from '@rehearsal/core';
 
 const useColour = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
@@ -46,6 +46,20 @@ function fix(f: FixSuggestion): string {
   return lines.join('\n');
 }
 
+export function formatMigrations(m: MigrationReport): string {
+  const out: string[] = [];
+  for (const c of m.checks) {
+    const locks = c.locks.map((l) => `${l.table} (blocks ${l.blocks})`).join(', ') || 'no table that is in use';
+    const mark = c.findings.some((f) => f.kind === 'deadlock') ? red('✘ DEADLOCK') : c.findings.length ? yellow('! slow on large tables') : c.notes.length ? dim('· not checked') : green('✔ quick');
+    out.push(`  ${bold(c.migration)}  ${mark}`);
+    if (!c.notes.length) out.push(`    Locks: ${locks}`);
+    for (const f of c.findings) out.push(`    ${f.kind === 'deadlock' ? red('✘') : yellow('!')} ${f.title}`, `      ${f.detail}`, ...(f.query ? [`      Query: ${f.query}`] : []), `      Advice: ${f.advice}`);
+    out.push(...c.notes.map((n) => `    ${n}`));
+  }
+  out.push(dim(`  Tried with ${m.rows} rows per table and ${m.queries} different queries that the app sent during its tests.`), ...m.notes.map((n) => dim(`  ${n}`)));
+  return out.join('\n');
+}
+
 export function formatReport(r: RunReport): string {
   const out: string[] = [];
   const limitFor = (which: 'configured' | 'suggested') => (r.rollback?.order === which ? r.rollback.firstUnsafeStep : null);
@@ -70,6 +84,7 @@ export function formatReport(r: RunReport): string {
     for (const f of r.failures) out.push(`  ${f.verdict === 'broken' ? red('✘') : yellow('~ flaky')} ${bold(f.id)}  ${f.title}\n    ${f.cause}`);
     out.push(dim('  Run "rehearse replay <id>" to repeat one of them.'));
   }
+  if (r.migrationReport) out.push(heading('What the migrations do to an app in use'), formatMigrations(r.migrationReport));
   if (r.fixes.length) out.push(heading('Suggested fixes'), r.fixes.map(fix).join('\n\n'));
   const c = r.counts;
   out.push(heading('Effort'), `  Combinations tested: ${c.combinationsTested} of ${c.combinationsTotal}${r.mode === 'smart' && c.combinationsForOrder < c.combinationsTested ? ` (${c.combinationsForOrder} for the release order, the rest for the rollback check)` : ''}`,

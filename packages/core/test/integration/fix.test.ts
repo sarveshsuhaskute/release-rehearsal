@@ -23,11 +23,13 @@ describe('suggested fixes', () => {
     expect(r.fixes).toHaveLength(1);
     expect(fix).toMatchObject({ kind: 'code-change', status: 'verified', after: { verdict: 'safe' } });
     expect(failuresInOrder(fix!.after!).size).toBe(0); // the only failures come from rolling back after the drop
-    expect(fix!.after!.failures.every((f) => f.spec.writer.stage === 2)).toBe(true);
-    expect(fix!.files.map((f) => path.basename(f.path)).sort()).toEqual(['002_drop_old_columns.sql', '1_add_and_sync.sql', 'backend.mjs', 'release-adapter.mjs']);
+    expect(fix!.after!.failures.every((f) => f.spec.writer.stage === 3)).toBe(true);
+    expect(fix!.files.map((f) => path.basename(f.path)).sort()).toEqual(['003_drop_old_columns.sql', '1_add_and_sync.sql', '1_copy.sql', 'backend.mjs', 'release-adapter.mjs']);
     expect(readFileSync(path.join(fix!.copyDir!, 'db/1_add_and_sync.sql'), 'utf8')).toContain('CREATE TRIGGER');
     // Dropping the old column is the step after which rollback is unsafe.
     expect(fix!.after!.rollback!.firstUnsafeStep).toBe(fix!.after!.configured.steps.length - 1);
+    // The fix must follow the advice that the tool gives: no long lock and no deadlock.
+    expect(fix!.after!.migrationReport!.checks.map((c) => c.findings)).toEqual([[], [], []]);
     expect(fingerprint(fixture.dir)).toBe(before);
 
     const again = await replay(workDir, r.failures[0]!.id);

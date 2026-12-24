@@ -148,6 +148,9 @@ export async function runStep(ctx: StepContext, step: Step): Promise<'done' | 's
   }
 }
 
+/** Start of every query that checks saved data. It marks them as queries of the tool, not of the app. */
+export const SAVED_CHECK_SQL = 'SELECT to_jsonb(t) AS row';
+
 type Query = (sql: string, values: unknown[]) => Promise<{ row: Record<string, unknown> }[]>;
 
 const show = (v: unknown) => (v === null || v === undefined ? '(empty)' : typeof v === 'object' ? JSON.stringify(v) : String(v));
@@ -161,7 +164,7 @@ export async function runSavedCheck(query: Query, check: SavedCheck): Promise<vo
   const where = Object.entries(check.where);
   const step = `check the saved row in "${check.table}" where ${where.map(([k, v]) => `${k} is "${v}"`).join(' and ')}`;
   const condition = where.map(([names], i) => `(${names.split('|').map((n) => `to_jsonb(t)->>'${n.replaceAll("'", "''")}' = $${i + 1}`).join(' OR ')})`).join(' AND ');
-  const rows = await query(`SELECT to_jsonb(t) AS row FROM "${check.table}" t WHERE ${condition}`, where.map(([, v]) => v));
+  const rows = await query(`${SAVED_CHECK_SQL} FROM "${check.table}" t WHERE ${condition}`, where.map(([, v]) => v));
   if (rows.length === 0) throw new StepFailure(step, 'no such row was saved', { where: `table "${check.table}"`, expected: 'a saved row', actual: '(no row)' });
   const row = rows.at(-1)!.row;
   for (const [names, expected] of Object.entries(check.expect)) {

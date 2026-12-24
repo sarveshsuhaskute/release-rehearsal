@@ -1,5 +1,5 @@
 import type { FixSuggestion, RunReport } from '@rehearsal/core/types';
-import { Grid, Icon, RollbackNote, Timeline, VerdictBanner, statusOf } from './parts.tsx';
+import { Grid, Icon, Migrations, RollbackNote, Timeline, VerdictBanner, statusOf } from './parts.tsx';
 
 export const FIX_STATUS: Record<FixSuggestion['status'], string> = { verified: 'Verified', failed: 'Tested, not enough', 'not-tested': 'Advice, not tested' };
 
@@ -59,6 +59,13 @@ export function Overview({ report, go }: { report: RunReport; go: (hash: string)
             </section>
           )}
         </div>
+      )}
+
+      {report.migrationReport && (
+        <section>
+          <h2>What the migrations do to an app in use</h2>
+          <Migrations report={report.migrationReport} />
+        </section>
       )}
 
       {fixes.length > 0 && (

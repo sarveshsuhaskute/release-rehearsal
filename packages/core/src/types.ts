@@ -212,8 +212,48 @@ export interface FixSuggestion {
   after: RunReport | null;
 }
 
+/** A query that a backend sent during its normal tests. */
+export interface AppQuery {
+  backend: Version;
+  sql: string;
+  values: (string | null)[];
+}
+
+export interface TableLock {
+  table: string;
+  blocks: 'reads and writes' | 'writes';
+}
+
+export interface MigrationFinding {
+  kind: 'deadlock' | 'long-lock';
+  table: string;
+  title: string;
+  detail: string;
+  advice: string;
+  /** For deadlocks: the query of the app that was used for the proof. */
+  query: string | null;
+}
+
+export interface MigrationCheck {
+  migration: string;
+  /** Running time on the enlarged tables. Only a rough guide; findings never depend on it. */
+  ms: number;
+  locks: TableLock[];
+  findings: MigrationFinding[];
+  notes: string[];
+}
+
+export interface MigrationReport {
+  /** Rows per table that were simulated. */
+  rows: number;
+  /** Different queries of the app that were tried. */
+  queries: number;
+  checks: MigrationCheck[];
+  notes: string[];
+}
+
 /** Raise this number when a field of the report is renamed or removed. */
-export const REPORT_FORMAT = 2;
+export const REPORT_FORMAT = 3;
 
 export interface RunReport {
   formatVersion: typeof REPORT_FORMAT;
@@ -236,6 +276,8 @@ export interface RunReport {
   configured: OrderReport;
   search: SearchReport;
   rollback: RollbackReport | null;
+  /** What the migrations do to an app that is in use; null when it was not checked. */
+  migrationReport: MigrationReport | null;
   checks: CheckResult[];
   failures: Failure[];
   counts: Counts;

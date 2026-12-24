@@ -84,13 +84,13 @@ export interface ColumnInfo {
 
 const q = (name: string) => `"${name.replaceAll('"', '""')}"`;
 
+/** Adds the column and the trigger. This needs a lock on the table, so it must not touch any row. */
 export function expandSql(r: ColumnRename, info: ColumnInfo): string {
   const fn = q(`sync_${r.table}_${r.old}_${r.new}`);
   const [t, o, n] = [q(r.table), q(r.old), q(r.new)];
-  return `-- Step 1 of 2: add the new column beside the old one and keep both in sync.
+  return `-- Step 1 of 3: add the new column beside the old one and keep both in sync from now on.
 ALTER TABLE ${t} ADD COLUMN ${n} ${info.type};
-UPDATE ${t} SET ${n} = ${o};
-
+${info.notNull ? `ALTER TABLE ${t} ADD CONSTRAINT ${check(r)} CHECK (${n} IS NOT NULL) NOT VALID; -- only for new rows, so no row is read\n` : ''}
 CREATE FUNCTION ${fn}() RETURNS trigger LANGUAGE plpgsql AS $sync$
 BEGIN
   IF TG_OP = 'INSERT' THEN
@@ -113,13 +113,23 @@ CREATE TRIGGER ${fn} BEFORE INSERT OR UPDATE ON ${t}
 `;
 }
 
+const check = (r: ColumnRename) => q(`${r.table}_${r.new}_filled`);
+
+/** Copies the existing rows. Runs after the lock of step 1 is released, so the app can go on working. */
+export function copySql(r: ColumnRename, info: ColumnInfo): string {
+  const [t, o, n] = [q(r.table), q(r.old), q(r.new)];
+  return `-- Step 2 of 3: copy the rows that existed before. On a very large table, do this in batches.
+UPDATE ${t} SET ${n} = ${o} WHERE ${n} IS DISTINCT FROM ${o};
+${info.notNull ? `ALTER TABLE ${t} VALIDATE CONSTRAINT ${check(r)}; -- reads all rows, but does not block the app\n` : ''}`;
+}
+
 export function contractSql(r: ColumnRename, info: ColumnInfo): string {
   const fn = q(`sync_${r.table}_${r.old}_${r.new}`);
   const [t, o, n] = [q(r.table), q(r.old), q(r.new)];
-  return `-- Step 2 of 2: run this only after the old backend is retired. Rolling back is not possible afterwards.
+  return `-- Step 3 of 3: run this only after the old backend is retired. Rolling back is not possible afterwards.
 DROP TRIGGER ${fn} ON ${t};
 DROP FUNCTION ${fn}();
-${info.defaultValue !== null ? `ALTER TABLE ${t} ALTER COLUMN ${n} SET DEFAULT ${info.defaultValue};\n` : ''}${info.notNull ? `ALTER TABLE ${t} ALTER COLUMN ${n} SET NOT NULL;\n` : ''}ALTER TABLE ${t} DROP COLUMN ${o};
+${info.defaultValue !== null ? `ALTER TABLE ${t} ALTER COLUMN ${n} SET DEFAULT ${info.defaultValue};\n` : ''}${info.notNull ? `ALTER TABLE ${t} ALTER COLUMN ${n} SET NOT NULL; -- quick, because the constraint already proves it\nALTER TABLE ${t} DROP CONSTRAINT ${check(r)};\n` : ''}ALTER TABLE ${t} DROP COLUMN ${o};
 `;
 }
 
@@ -198,7 +208,7 @@ function writeConfig(file: string, config: Config, parts: { newBackendDir: strin
     database: { schema: parts.schema, ...(parts.seed ? { seed: parts.seed } : {}), migrations: parts.migrations },
     scenarios: parts.scenarios,
     release_order: parts.order,
-    options: { step_timeout_ms: config.stepTimeoutMs, settle_ms: config.settleMs, start_timeout_ms: config.startTimeoutMs, ...(config.workers ? { workers: config.workers } : {}) },
+    options: { step_timeout_ms: config.stepTimeoutMs, settle_ms: config.settleMs, start_timeout_ms: config.startTimeoutMs, migration_rows: config.migrationRows, ...(config.workers ? { workers: config.workers } : {}) },
   })}`);
 }
 
@@ -239,6 +249,7 @@ export async function buildCodeFix(config: Config, targetDir: string, routes: Ro
 
   const changedSql = [...sql];
   const contract: string[] = [];
+  const copies = new Map<number, string[]>();
   for (const r of renames) {
     const info = await inspect(r);
     if (!info) {
@@ -247,17 +258,21 @@ export async function buildCodeFix(config: Config, targetDir: string, routes: Ro
     }
     changedSql[r.migration] = changedSql[r.migration]!.replace(r.statement, () => expandSql(r, info));
     contract.push(contractSql(r, info));
+    copies.set(r.migration, [...(copies.get(r.migration) ?? []), copySql(r, info)]);
     if (info.dependents.length) notes.push(`These belong to the old column "${r.old}" and are not recreated for "${r.new}": ${info.dependents.join('; ')}. Add them yourself before dropping the old column.`);
   }
-  const migrations = config.migrations.map((m, i) => {
+  const migrations = config.migrations.flatMap((m, i) => {
     const same = changedSql[i] === sql[i];
     const relative = same ? `db/${m.name}` : `db/${m.name.replace(/(\.sql)?$/i, '')}_add_and_sync.sql`;
     if (same) cpSync(m.file, path.join(targetDir, relative));
-    else write(relative, 'Replaces the rename: adds the new column, copies the data and keeps both columns in sync.', changedSql[i]!);
-    return `./${relative}`;
+    else write(relative, 'Replaces the rename: adds the new column and keeps both columns in sync.', changedSql[i]!);
+    if (!copies.has(i)) return [`./${relative}`];
+    const copy = relative.replace('_add_and_sync.sql', '_copy.sql');
+    write(copy, 'Copies the existing rows, as a step of its own so that the table is not locked.', copies.get(i)!.join('\n'));
+    return [`./${relative}`, `./${copy}`];
   });
   if (contract.length) {
-    const relative = `db/${String(config.migrations.length + 1).padStart(3, '0')}_drop_old_columns.sql`;
+    const relative = `db/${String(migrations.length + 1).padStart(3, '0')}_drop_old_columns.sql`;
     write(relative, 'Runs last, after the old backend is retired: drops the old column and the trigger.', contract.join('\n'));
     migrations.push(`./${relative}`);
   }
@@ -277,7 +292,9 @@ export async function buildCodeFix(config: Config, targetDir: string, routes: Ro
 
   for (const [from, to] of [[config.schemaFile, 'db/base-schema.sql'], [config.seedFile, 'db/base-seed.sql']] as const) if (from) cpSync(from, path.join(targetDir, to));
   // Keep the order of the team, and put the clean-up migration at the very end.
-  const order: StepKind[] = [...config.releaseOrder, ...(contract.length ? (['migrate'] as const) : [])];
+  let step = 0;
+  const order: StepKind[] = config.releaseOrder.flatMap((kind): StepKind[] => (kind === 'migrate' && copies.has(step++) ? ['migrate', 'migrate'] : [kind]));
+  if (contract.length) order.push('migrate');
   const scenarios = config.scenarios.map((s) => ({ ...s, saved: allowBothNames(s.saved, renames) }));
   const configPath = path.join(targetDir, 'rehearsal.yaml');
   writeConfig(configPath, config, { newBackendDir: backendCopy, schema: './db/base-schema.sql', seed: config.seedFile ? './db/base-seed.sql' : null, migrations, order, scenarios });
@@ -293,7 +310,7 @@ export async function buildCodeFix(config: Config, targetDir: string, routes: Ro
       kind: 'code-change',
       title: `Make the rename in small steps (${parts.join(', ')})`,
       explanation: [
-        contract.length ? 'Instead of renaming the column in one step, add the new column, copy the data and let a trigger keep both columns equal. Drop the old column only when no old backend is left.' : '',
+        contract.length ? 'Instead of renaming the column in one step, add the new column, let a trigger keep both columns equal, and then copy the existing rows. Drop the old column only when no old backend is left.' : '',
         routes.length ? 'Let the new backend accept and return both the old and the new field name until the old frontend is retired.' : '',
       ].filter(Boolean).join(' '),
       files, notes,

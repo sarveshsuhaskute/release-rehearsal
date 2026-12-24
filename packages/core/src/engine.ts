@@ -3,7 +3,7 @@ import { mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { loadConfig, type Config } from './config.ts';
 import { buildAdvice, buildCodeFix, buildReorderFix, findFieldRenames, replaceOrder, type FixPlan } from './fix.ts';
-import { START, allChecks, allCombinations, allStates, checkKey, checksFor, comboKey, combosInCheck, describeCheck, describeStep, goal, stateKey, versions, walk } from './model.ts';
+import { START, allChecks, allCombinations, allStates, checkKey, checksFor, comboKey, combosInCheck, describeCheck, describeStep, goal, provenDeadlocks, stateKey, versions, walk } from './model.ts';
 import { findSafeOrder, safeOrderExists, type Oracle, type SearchResult } from './search.ts';
 import { Session } from './session.ts';
 import { saveReport } from './store.ts';
@@ -18,12 +18,15 @@ export interface RehearseOptions {
   onProgress?: (event: ProgressEvent) => void;
   /** Suggest and rehearse fixes when the configured order is unsafe. Default: true. */
   suggestFixes?: boolean;
+  /** Check the migrations. Default: in every mode except baseline. */
+  checkMigrations?: boolean;
 }
 
 export const ASSUMPTIONS = [
   'Old browser tabs stay open after the new frontend is served. The old frontend counts as live until it is explicitly retired.',
   'Rolling back means starting the old backend and serving the old frontend again. Migrations that were applied stay applied.',
   'Only the allowed steps are considered: apply the next migration, start the new backend beside the old one, retire the old backend, start serving the new frontend, retire the old frontend.',
+  'The migration check assumes that each migration runs in one transaction. It looks at single queries of the app, not at longer transactions.',
   'The result covers the scenarios in the config. A problem that no scenario touches is not found.',
 ];
 
@@ -263,6 +266,20 @@ async function rehearseOnce(config: Config, options: RehearseOptions): Promise<{
     const flaky = checks.filter((c) => c.verdict === 'flaky').length;
     phase = 'Finished';
     const elapsed = Date.now() - started;
+    let migrationReport: RunReport['migrationReport'] = null;
+    if ((options.checkMigrations ?? options.mode !== 'baseline') && n > 0 && config.migrationRows > 0) {
+      phase = 'Migration check';
+      say({ message: `Running ${n} migration(s) on tables with ${config.migrationRows} rows` });
+      // The planned order says which backends are running at the moment of each migration.
+      const states = walk(config.releaseOrder, n);
+      const live = config.releaseOrder.flatMap((kind, i) => (kind === 'migrate' ? [versions(states[i]!.backends)] : []));
+      migrationReport = await active.checkMigrations(live);
+    }
+    const deadlocks = provenDeadlocks({ migrationReport });
+    const warnings = [
+      ...(flaky ? [`${flaky} check(s) gave different results when repeated. They are labelled "flaky" and do not count as broken. Look at them before releasing.`] : []),
+      ...(deadlocks.length ? [`While the app is in use, a migration can end in a deadlock: ${deadlocks.join(', ')}. See the migration check.`] : []),
+    ];
     const report: RunReport = {
       formatVersion: REPORT_FORMAT,
       tool: 'ReleaseRehearsal',
@@ -277,12 +294,13 @@ async function rehearseOnce(config: Config, options: RehearseOptions): Promise<{
       verdict: verdict ? 'safe' : 'unsafe',
       headline: headline(configured, search, native, options.mode),
       assumptions: ASSUMPTIONS,
-      warnings: flaky ? [`${flaky} check(s) gave different results when repeated. They are labelled "flaky" and do not count as broken. Look at them before releasing.`] : [],
+      warnings,
       migrations: names,
       scenarios: config.scenarios.map(({ id, title }) => ({ id, title })),
       configured,
       search: { ...search, found: search.order !== null, order: search.order ? orderReport(search.order, names, ledger) : null },
       rollback,
+      migrationReport,
       checks,
       failures,
       counts: {

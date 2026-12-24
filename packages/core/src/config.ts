@@ -66,6 +66,7 @@ const schema = z.strictObject({
     settle_ms: z.number().int().min(100).max(60_000).default(1000),
     start_timeout_ms: z.number().int().min(500).max(120_000).default(20_000),
     workers: z.number().int().min(1).max(16).optional(),
+    migration_rows: z.number().int().min(0).max(1_000_000).default(5000),
   }).prefault({}),
 });
 
@@ -97,6 +98,8 @@ export interface Config {
   settleMs: number;
   startTimeoutMs: number;
   workers: number | null;
+  /** Rows per table for the migration check; 0 switches it off. */
+  migrationRows: number;
 }
 
 function problems(error: z.ZodError, prefix = ''): string[] {
@@ -183,6 +186,7 @@ export function loadConfig(configPath: string): Config {
     settleMs: c.options.settle_ms,
     startTimeoutMs: c.options.start_timeout_ms,
     workers: c.options.workers ?? null,
+    migrationRows: c.options.migration_rows,
   };
 }
 

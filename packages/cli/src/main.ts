@@ -3,8 +3,8 @@ import { spawn } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { ToolError, loadConfig, rehearse, replay, type Config, type ProgressEvent } from '@rehearsal/core';
-import { bold, dim, formatReplay, formatReport } from './format.ts';
+import { ToolError, loadConfig, provenDeadlocks, rehearse, replay, type Config, type ProgressEvent } from '@rehearsal/core';
+import { bold, dim, formatMigrations, formatReplay, formatReport } from './format.ts';
 import { startUi } from './ui-server.ts';
 
 const HELP = `ReleaseRehearsal: rehearses the mixed old/new states of a web app release.
@@ -13,6 +13,7 @@ Usage
   rehearse run <config>                test the release order in the config and look for a safe one
   rehearse run <config> --exhaustive   test every combination and confirm the smart search
   rehearse run <config> --baseline     test only fully old and fully new (what most teams do)
+  rehearse migrations <config>         only check what the migrations lock (quick)
   rehearse replay <failure-id>         repeat one saved failure (--headed shows the browser)
   rehearse benchmark                   run and score the 18 benchmark releases
   rehearse ui [config...]              open the dashboard (--port 4300)
@@ -21,9 +22,11 @@ Options
   --json               print the result as JSON on standard output
   --output <file>      also write the JSON result to a file
   --no-fix             do not build and test suggested fixes
+  --strict             also answer 1 when a migration can end in a deadlock
   --work-dir <folder>  where results are kept (default: .rehearsal)
 
 Exit codes: 0 = the release order in the config is safe, 1 = unsafe, 2 = tool or config error.
+For "migrations": 0 = no deadlock was found, 1 = a deadlock was made to happen.
 For "replay": 0 = the scenario passed this time, 1 = it failed again.`;
 
 const root = path.resolve(import.meta.dirname, '../../..');
@@ -47,7 +50,7 @@ async function run(args: string[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args, allowPositionals: true,
     options: {
-      exhaustive: { type: 'boolean' }, baseline: { type: 'boolean' }, json: { type: 'boolean' }, 'no-fix': { type: 'boolean' },
+      exhaustive: { type: 'boolean' }, baseline: { type: 'boolean' }, json: { type: 'boolean' }, 'no-fix': { type: 'boolean' }, strict: { type: 'boolean' },
       output: { type: 'string' }, 'work-dir': { type: 'string', default: '.rehearsal' },
     },
   });
@@ -65,7 +68,25 @@ async function run(args: string[]): Promise<number> {
   if (values.output) writeFileSync(values.output, `${json}\n`);
   process.stdout.write(`${values.json ? json : formatReport(report)}\n`);
   if (report.agreement && !report.agreement.agree) throw new ToolError(report.agreement.detail);
+  if (values.strict && provenDeadlocks(report).length) return 1;
   return report.verdict === 'safe' ? 0 : 1;
+}
+
+async function runMigrations(args: string[]): Promise<number> {
+  const { values, positionals } = parseArgs({
+    args, allowPositionals: true,
+    options: { json: { type: 'boolean' }, 'work-dir': { type: 'string', default: '.rehearsal' } },
+  });
+  if (positionals.length !== 1) throw new ToolError('"rehearse migrations" needs exactly one config file.');
+  const config = loadConfig(positionals[0]!);
+  if (config.migrations.length === 0) throw new ToolError('This config has no migrations.');
+  if (config.migrationRows === 0) throw new ToolError('The migration check is switched off in the config (options.migration_rows is 0).');
+  warnAboutCode(config);
+  // The normal tests are needed, because they show which queries the app sends.
+  const report = await rehearse(config, { mode: 'baseline', checkMigrations: true, suggestFixes: false, workDir: path.resolve(values['work-dir'], 'migrations'), onProgress: progressPrinter() });
+  if (report.verdict !== 'safe') process.stderr.write(`Note: ${report.headline} Queries of failed tests are missing from this check.\n`);
+  process.stdout.write(`${values.json ? JSON.stringify(report.migrationReport, null, 2) : `\n${formatMigrations(report.migrationReport!)}`}\n`);
+  return provenDeadlocks(report).length ? 1 : 0;
 }
 
 async function runReplay(args: string[]): Promise<number> {
@@ -109,6 +130,7 @@ export async function main(argv: string[]): Promise<number> {
   try {
     switch (command) {
       case 'run': return await run(rest);
+      case 'migrations': return await runMigrations(rest);
       case 'replay': return await runReplay(rest);
       case 'benchmark': return await runBenchmark(rest);
       case 'ui': return await runUi(rest);

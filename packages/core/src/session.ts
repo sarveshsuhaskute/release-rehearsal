@@ -1,6 +1,6 @@
 /** Owns everything that runs during one rehearsal: database server, frontends, browser, backends. */
 import { createHash } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -10,11 +10,12 @@ import type { Config, Scenario, Step } from './config.ts';
 import { ToolError, messageOf } from './errors.ts';
 import type { ColumnInfo, ColumnRename } from './fix.ts';
 import { Gateway } from './gateway.ts';
+import { checkMigrations } from './migration-check.ts';
 import { checkKey, comboKey, describeCombo } from './model.ts';
 import { Database } from './postgres.ts';
 import { ProcessManager, StartError, Watchdog, type RunningApp } from './processes.ts';
-import { StepFailure, describeStep, runSavedCheck, runStep } from './steps.ts';
-import type { Check, CheckResult, Combination, Evidence, Exchange, Failure, TrialSpec, Verdict, Version } from './types.ts';
+import { SAVED_CHECK_SQL, StepFailure, describeStep, runSavedCheck, runStep } from './steps.ts';
+import type { AppQuery, Check, CheckResult, Combination, Evidence, Exchange, Failure, MigrationReport, TrialSpec, Verdict, Version } from './types.ts';
 
 export interface TrialResult {
   passed: boolean;
@@ -118,6 +119,8 @@ export class Session {
   #closing: Promise<void> | null = null;
   /** API traffic of passed runs on fully old and fully new, by version and scenario. */
   readonly normal: Record<Version, Map<string, Exchange[]>> = { old: new Map(), new: new Map() };
+  /** Queries that the backends sent in those runs, by their text. */
+  readonly #queries = new Map<string, AppQuery>();
 
   private constructor(config: Config, options: SessionOptions) {
     this.config = config;
@@ -258,6 +261,8 @@ export class Session {
     const stale = spec.mode === 'stale-tab';
     const loadedWith: Combination = stale ? { frontend: 'old', backend: 'old', stage: 0 } : writer;
     const database = await this.#database.create('trial', this.#templates[loadedWith.stage]);
+    const native = spec.mode === 'fresh' && writer.frontend === writer.backend && writer.stage === (writer.backend === 'old' ? 0 : config.migrations.length);
+    if (native) await this.#database.recordQueries(database);
     const backends = new Map<Version, RunningApp>();
     const logs = new Map<Version, string>();
     const stepLog: string[] = [];
@@ -342,8 +347,12 @@ export class Session {
           page = await newPage();
           await steps(scenario.verify);
         }
-        const native = spec.mode === 'fresh' && writer.frontend === writer.backend && writer.stage === (writer.backend === 'old' ? 0 : config.migrations.length);
-        if (native) this.normal[writer.backend].set(scenario.id, gateway.exchanges);
+        if (native) {
+          this.normal[writer.backend].set(scenario.id, gateway.exchanges);
+          for (const query of this.#database.queries(database)) {
+            if (!query.sql.startsWith(SAVED_CHECK_SQL)) this.#queries.set(`${writer.backend} ${query.sql}`, { backend: writer.backend, ...query });
+          }
+        }
         return { passed: true, exchanges: gateway.exchanges, problem: null };
       } catch (e) {
         if (!(e instanceof StepFailure)) throw e;
@@ -377,6 +386,18 @@ export class Session {
       await Promise.all([...backends.values()].map((app) => app.stop()));
       // Dropping makes the server write a checkpoint, which is slow. The next trial does not have to wait for it.
       if (!this.#closing) this.#drop(database);
+    }
+  }
+
+  /** Runs every migration on larger tables and looks at its locks. `live` names the backends that run at each step. */
+  async checkMigrations(live: Version[][]): Promise<MigrationReport> {
+    const database = await this.#database.create('migration', this.#templates[0]);
+    const queries = [...this.#queries.values()];
+    const migrations = this.config.migrations.map((m, i) => ({ name: m.name, sql: readFileSync(m.file, 'utf8'), live: live[i]! }));
+    try {
+      return { rows: this.config.migrationRows, queries: queries.length, ...await checkMigrations(() => this.#database.connect(database), migrations, queries, this.config.migrationRows) };
+    } finally {
+      this.#drop(database);
     }
   }
 

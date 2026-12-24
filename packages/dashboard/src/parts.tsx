@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { comboKey } from '@rehearsal/core/model';
-import type { CheckResult, OrderReport, RollbackReport, RunReport, Verdict, Version } from '@rehearsal/core/types';
+import type { CheckResult, MigrationReport, OrderReport, RollbackReport, RunReport, Verdict, Version } from '@rehearsal/core/types';
 
 export type CellStatus = Verdict | 'running' | 'untested';
 
@@ -109,6 +109,36 @@ export function RollbackNote({ rollback }: { rollback: RollbackReport }) {
       : <p className="note">Rolling back is safe after every step.</p>;
   }
   return null;
+}
+
+export function Migrations({ report }: { report: MigrationReport }) {
+  return (
+    <>
+      <ul className="migrations">
+        {report.checks.map((c) => {
+          const deadlock = c.findings.some((f) => f.kind === 'deadlock');
+          const [status, icon] = deadlock ? ['Can end in a deadlock', 'broken'] as const : c.findings.length ? ['Slow on large tables', 'flaky'] as const : c.notes.length ? ['Not checked', 'untested'] as const : ['Quick', 'pass'] as const;
+          return (
+            <li key={c.migration}>
+              <div className="fix-head"><h3>{c.migration}</h3><span className={`badge ${icon}`}><Icon name={icon} />{status}</span></div>
+              {c.notes.length === 0 && <p className="note">Locks {c.locks.length ? c.locks.map((l) => `${l.table} (blocks ${l.blocks})`).join(', ') : 'no table that is in use'}</p>}
+              {c.findings.map((f) => (
+                <details key={f.title}>
+                  <summary><strong>{f.title}</strong></summary>
+                  <p>{f.detail}</p>
+                  {f.query && <pre tabIndex={0}>{f.query}</pre>}
+                  <p><strong>Advice:</strong> {f.advice}</p>
+                </details>
+              ))}
+              {c.notes.map((n) => <p key={n}>{n}</p>)}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="note">Tried with {report.rows} rows per table and {report.queries} different queries that the app sent during its tests. This does not change the verdict above.</p>
+      {report.notes.map((n) => <p className="note" key={n}>{n}</p>)}
+    </>
+  );
 }
 
 export function VerdictBanner({ report }: { report: RunReport }) {

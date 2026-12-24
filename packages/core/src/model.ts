@@ -138,6 +138,11 @@ export function describeCheck(check: Check): string {
   return `data written through the ${part(w)} and read through the ${part(r)}, database stage ${w.stage}`;
 }
 
+/** Migrations for which a deadlock with a query of the app was made to happen. */
+export function provenDeadlocks(report: Pick<RunReport, 'migrationReport'>): string[] {
+  return (report.migrationReport?.checks ?? []).filter((c) => c.findings.some((f) => f.kind === 'deadlock')).map((c) => c.migration);
+}
+
 /** Failures that happen in some state of the configured order. The others only matter for other orders or after a rollback. */
 export function failuresInOrder(report: RunReport): Set<string> {
   const failed = new Set(report.configured.states.flatMap((s) => s.failedChecks));

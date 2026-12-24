@@ -86,6 +86,33 @@ export async function prepareCluster(workDir: string): Promise<{ programs: Progr
   return { programs, template };
 }
 
+/** Reads queries and their values from the lines of the server log. */
+export function parseQueries(lines: string[]): { sql: string; values: (string | null)[] }[] {
+  const found = new Map<string, (string | null)[]>();
+  let sql: string | null = null;
+  const keep = () => {
+    if (sql !== null && /^\s*(?:WITH|SELECT|INSERT|UPDATE|DELETE)\b/i.test(sql) && /\b(?:FROM|INTO|UPDATE)\b/i.test(sql) && !/\bpg_|information_schema/i.test(sql) && !found.has(sql)) found.set(sql, []);
+  };
+  for (const line of lines) {
+    const start = /^LOG:\s+\w{5}: (?:statement|execute [^:]*): (.*)$/.exec(line);
+    const details = /^DETAIL:\s+(?:P|p)arameters: (.*)$/.exec(line);
+    if (start) {
+      keep();
+      sql = start[1]!;
+    } else if (sql !== null && details) {
+      const known = found.has(sql);
+      keep();
+      if (!known && found.has(sql)) found.set(sql, [...details[1]!.matchAll(/\$\d+ = (?:NULL|'((?:[^']|'')*)')/g)].map((m) => (m[1] === undefined ? null : m[1].replaceAll("''", "'"))));
+      sql = null;
+    } else if (/^[A-Z]+:\s/.test(line)) {
+      keep();
+      sql = null;
+    } else if (sql !== null) sql += `\n${line}`;
+  }
+  keep();
+  return [...found].map(([text, values]) => ({ sql: text, values }));
+}
+
 export class Database {
   #server: ChildProcess;
   #admin: pg.Pool;
@@ -195,6 +222,23 @@ export class Database {
     return out;
   }
 
+  /** Makes the server log every query that is sent to one database. */
+  async recordQueries(name: string): Promise<void> {
+    await this.#admin.query(`ALTER DATABASE ${name} SET log_statement = 'all'`);
+  }
+
+  /** The different queries that were recorded, with the values of their first use. */
+  queries(name: string): { sql: string; values: (string | null)[] }[] {
+    return parseQueries(this.#log.get(name) ?? []);
+  }
+
+  async connect(name: string): Promise<pg.Client> {
+    const client = new pg.Client({ connectionString: this.url(name) });
+    client.on('error', () => {});
+    await client.connect();
+    return client;
+  }
+
   url(name: string): string {
     return `postgres://${USER}:${this.#password}@127.0.0.1:${this.#port}/${name}`;
   }
@@ -217,9 +261,7 @@ export class Database {
   }
 
   async query<T extends pg.QueryResultRow>(name: string, sql: string, values?: unknown[]): Promise<T[]> {
-    const client = new pg.Client({ connectionString: this.url(name) });
-    client.on('error', () => {});
-    await client.connect();
+    const client = await this.connect(name);
     try {
       const result = await client.query<T>(sql, values);
       return result.rows ?? [];
